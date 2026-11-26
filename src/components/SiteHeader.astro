@@ -1,0 +1,94 @@
+---
+import { primaryNavigation } from '../data/navigation';
+
+const base = import.meta.env.BASE_URL;
+const homeAnchor = (anchor: string) => `${base}#${anchor}`;
+const festivalUrl = `${base}enfocosur/`;
+---
+
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href={base} aria-label="AFC, inicio">
+      <span class="site-brand__mark" aria-hidden="true">AFC</span>
+      <span class="site-brand__divider" aria-hidden="true"></span>
+      <span class="site-brand__name">Asociación de Fotógrafos de Cañete</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegación principal">
+      <ul class="primary-nav__list">
+        {primaryNavigation.map((item) => (
+          <li>
+            {'editions' in item ? (
+              <div class="nav-festival">
+                <a class="primary-nav__link" href={festivalUrl}>{item.label}</a>
+                <details class="nav-dropdown">
+                <summary class="primary-nav__summary" aria-label="Ver ediciones ENFOCOSUR">
+                  <span class="primary-nav__chevron" aria-hidden="true"></span>
+                </summary>
+                <ul class="primary-nav__submenu">
+                  {item.editions.map((year) => (
+                    <li><a href={`${festivalUrl}${year}/`}>{year}</a></li>
+                  ))}
+                </ul>
+                </details>
+              </div>
+            ) : (
+              <a class="primary-nav__link" href={'href' in item ? `${base}${item.href}` : homeAnchor(item.anchor)}>{item.label}</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <details class="mobile-menu" data-mobile-menu>
+      <summary class="mobile-menu__summary" aria-label="Menú principal">
+        <span class="mobile-menu__icon" aria-hidden="true"></span>
+      </summary>
+      <nav class="mobile-menu__panel" aria-label="Navegación principal">
+        <ul class="primary-nav__list">
+          {primaryNavigation.map((item) => (
+            <li>
+            {'editions' in item ? (
+              <div class="nav-festival">
+                <a class="primary-nav__link" href={festivalUrl}>{item.label}</a>
+                <details class="nav-dropdown">
+                <summary class="primary-nav__summary" aria-label="Ver ediciones ENFOCOSUR">
+                  <span class="primary-nav__chevron" aria-hidden="true"></span>
+                </summary>
+                  <ul class="primary-nav__submenu">
+                    {item.editions.map((year) => (
+                    <li><a href={`${festivalUrl}${year}/`}>{year}</a></li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
+              ) : (
+                <a class="primary-nav__link" href={'href' in item ? `${base}${item.href}` : homeAnchor(item.anchor)}>{item.label}</a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const mobileMenu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+  const mobileSummary = mobileMenu?.querySelector<HTMLElement>('summary');
+
+  mobileMenu?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) {
+      mobileMenu.open = false;
+      mobileSummary?.focus();
+    }
+  });
+
+  mobileMenu?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileMenu.open) {
+      mobileMenu.open = false;
+      mobileSummary?.focus();
+    }
+  });
+</script>

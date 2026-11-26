@@ -1,0 +1,21 @@
+---
+import { primaryNavigation } from '../data/navigation';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__identity">
+      <p class="site-footer__name">Asociación de Fotógrafos de Cañete</p>
+      <p class="site-footer__note">Sitio institucional · Contenido en preparación</p>
+    </div>
+    <nav aria-label="Navegación del pie de página">
+      <ul class="site-footer__links">
+        {primaryNavigation.map((item) => (
+          <li><a href={'href' in item ? `${base}${item.href}` : `${base}#${item.anchor}`}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</footer>

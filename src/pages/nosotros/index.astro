@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Nosotros — Asociación de Fotógrafos de Cañete"
+  description="Conoce a la Asociación de Fotógrafos de Cañete, una organización cultural que promueve el encuentro, el intercambio y la difusión de la fotografía."
+>
+  <article class="about-page container">
+    <header class="about-page__header">
+      <p class="eyebrow">Asociación de Fotógrafos de Cañete</p>
+      <h1>Nosotros</h1>
+    </header>
+
+    <section class="about-page__intro" aria-labelledby="about-page-title">
+      <h2 id="about-page-title">Asociación de Fotógrafos de Cañete (AFC)</h2>
+      <div class="about-page__copy">
+        <p>La Asociación de Fotógrafos de Cañete (AFC) es una organización cultural que reúne a personas vinculadas a la fotografía, con distintas experiencias, estilos e intereses, unidas por el interés de compartir esta pasión y desarrollar iniciativas que contribuyan a su difusión y valoración.</p>
+        <p>Desde la provincia de Arauco, la AFC impulsa espacios de encuentro, creación e intercambio, promoviendo el diálogo entre fotógrafos y acercando a la comunidad nuevas narrativas visuales y formas de observar y comprender nuestro entorno.</p>
+      </div>
+    </section>
+
+    <section class="about-page__continuation" aria-label="Trabajo y vínculos de la asociación">
+      <p>A través de exposiciones, encuentros, talleres y actividades colaborativas, la asociación busca generar vínculos con fotógrafos y artistas de otras ciudades y países, abriendo nuevas posibilidades de aprendizaje y colaboración. En este camino, ENFOCOSUR, Festival Internacional de Fotografía del Cono Sur, representa uno de sus principales espacios de encuentro y proyección, conectando a Cañete con diversas experiencias fotográficas de Latinoamérica.</p>
+    </section>
+
+    <blockquote class="about-page__closing">
+      <p>«Creemos en la fotografía como una pasión compartida, un lenguaje para encontrarnos y una oportunidad para descubrir nuevas miradas».</p>
+    </blockquote>
+  </article>
+</BaseLayout>
+
+<style>
+  .about-page {
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(4rem, 8vw, 7rem);
+  }
+
+  .about-page__header {
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .about-page__header h1 {
+    margin: var(--space-4) 0 0;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.08em;
+    line-height: 0.95;
+  }
+
+  .about-page__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .about-page__intro h2 {
+    max-width: 22rem;
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+  }
+
+  .about-page__copy {
+    max-width: 50rem;
+  }
+
+  .about-page__copy p,
+  .about-page__continuation p {
+    margin: 0;
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.75;
+  }
+
+  .about-page__copy p + p {
+    margin-top: var(--space-6);
+  }
+
+  .about-page__continuation {
+    max-width: 50rem;
+    margin: 0 auto;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .about-page__closing {
+    max-width: 58rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem) 0 0;
+    border-top: 3px solid var(--color-accent);
+  }
+
+  .about-page__closing p {
+    margin: 0;
+    font-size: clamp(1.5rem, 3.5vw, 2.75rem);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: -0.05em;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 42rem) {
+    .about-page__intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+</style>

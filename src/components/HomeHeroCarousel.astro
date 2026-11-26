@@ -1,0 +1,81 @@
+---
+import { homeSlides } from '../data/home-carousel';
+import ActionLink from './ActionLink.astro';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="home-hero container" aria-label="Destacados">
+  <div class="home-hero__topline">
+    <p class="eyebrow">Asociación de Fotógrafos de Cañete</p>
+    <p class="eyebrow">Sitio institucional · Cañete</p>
+  </div>
+
+  <div class="carousel" data-carousel role="region" aria-roledescription="carrusel" aria-label="Selección destacada de AFC">
+    <div class="carousel__slides">
+      {homeSlides.map((slide, index) => (
+        <article
+          class="carousel__slide hero-slide"
+          id={slide.id}
+          data-carousel-slide
+          role="group"
+          aria-roledescription="diapositiva"
+          aria-label={`${index + 1} de ${homeSlides.length}: ${slide.title}`}
+          hidden={index > 0}
+        >
+          <div class="hero-slide__copy">
+            <p class="eyebrow">{slide.eyebrow}</p>
+            <h1 class="hero-slide__title">{slide.title}</h1>
+            <p class="hero-slide__description">{slide.description}</p>
+            <ActionLink href={`${base}#${slide.actionAnchor}`}>
+              {slide.actionLabel}<span aria-hidden="true">↗</span>
+            </ActionLink>
+          </div>
+
+          <div class="hero-slide__figure">
+            {'imageSrc' in slide && slide.imageSrc ? (
+              <figure class="hero-slide__poster">
+                <img src={`${base}${slide.imageSrc}`} alt={slide.imageAlt} loading="eager" />
+                <figcaption>{slide.credit}</figcaption>
+              </figure>
+            ) : <ImagePlaceholder alt={slide.imageAlt} label={slide.imageLabel} credit={slide.credit} />}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="carousel__controls" role="group" aria-label="Controles del carrusel">
+      <span class="carousel__status" data-carousel-status aria-live="polite">01 / 03</span>
+      <button class="carousel__control" type="button" data-carousel-prev aria-label="Diapositiva anterior">
+        <span aria-hidden="true">←</span>
+      </button>
+      <button class="carousel__control" type="button" data-carousel-next aria-label="Diapositiva siguiente">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((carousel) => {
+    const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+    const status = carousel.querySelector<HTMLElement>('[data-carousel-status]');
+    const previous = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    let activeIndex = 0;
+
+    const showSlide = (index: number) => {
+      activeIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        slide.hidden = slideIndex !== activeIndex;
+      });
+      if (status) {
+        status.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      }
+    };
+
+    previous?.addEventListener('click', () => showSlide(activeIndex - 1));
+    next?.addEventListener('click', () => showSlide(activeIndex + 1));
+  });
+</script>

@@ -1,0 +1,174 @@
+---
+import { getCollection, render } from 'astro:content';
+import ActionLink from '../../components/ActionLink.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const editions = await getCollection('editions');
+  return editions.map((edition) => ({ params: { year: String(edition.data.year) }, props: { edition } }));
+}
+
+const { edition } = Astro.props;
+const { Content } = await render(edition);
+const { year, title, description, editionNumber, theme, denomination, inaugurationDate, convocationTime, venue, program, galleries, activities, documents, callAxes, participants } = edition.data;
+const base = import.meta.env.BASE_URL;
+const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${base}${src.replace(/^\/+/, '')}`;
+const versionLabel = editionNumber === 3 ? 'III versión' : editionNumber ? `${editionNumber}ª versión` : '';
+const dateLabel = inaugurationDate?.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={`${title} — ENFOCOSUR`} description={description}>
+  <article class="edition-page container">
+    <nav class="edition-breadcrumb" aria-label="Ruta de navegación">
+      <a href={`${base}enfocosur/`}>ENFOCOSUR</a><span aria-hidden="true">/</span><span>{year}</span>
+    </nav>
+
+    {year === 2026 ? (
+      <div class="edition-2026">
+        <header class="edition-2026__masthead">
+          <div class="edition-2026__masthead-copy">
+            <p class="eyebrow">ENFOCOSUR · IV versión · 2026</p>
+            <h1 class="edition-2026__title">{title}</h1>
+            <p class="edition-2026__denomination">{denomination}</p>
+          </div>
+        </header>
+
+        <section class="edition-2026__section" aria-labelledby="edition-2026-festival">
+          <div class="edition-2026__section-heading">
+            <p class="edition-2026__index">01</p>
+            <div><p class="eyebrow">La edición</p><h2 id="edition-2026-festival">El Festival</h2></div>
+          </div>
+          <div class="edition-2026__festival-layout">
+            {edition.data.poster ? (
+              <figure class="edition-2026__poster">
+                <img src={publicAsset(edition.data.poster.src)} alt={edition.data.poster.alt} loading="eager" />
+                <figcaption><strong>{edition.data.poster.title}</strong><span>{edition.data.poster.description}</span><span>{edition.data.poster.credit}</span></figcaption>
+              </figure>
+            ) : <ImagePlaceholder alt="Espacio reservado para el afiche oficial de ENFOCOSUR 2026." label="Afiche oficial pendiente" />}
+            <div class="edition-2026__editorial"><Content /></div>
+          </div>
+          <div class="edition-2026__axes">
+            <h3>Ejes de la convocatoria</h3>
+            <ol>
+              {callAxes.map((axis) => <li><h4>{axis.title}</h4><p>{axis.description}</p></li>)}
+            </ol>
+          </div>
+          <div class="edition-2026__records">
+            <h3>Programación, actividades y registros</h3>
+            <p>Información y materiales pendientes de incorporación.</p>
+          </div>
+        </section>
+
+        <section class="edition-2026__section edition-2026__participants" id="fotografos" aria-labelledby="edition-2026-photographers">
+          <div class="edition-2026__section-heading">
+            <p class="edition-2026__index">02</p>
+            <div><p class="eyebrow">Participantes</p><h2 id="edition-2026-photographers">Fotógrafos</h2></div>
+          </div>
+          <ol class="edition-2026__catalogue">
+            {participants.map((participant) => (
+              <li>
+                <a href={`${base}enfocosur/2026/fotografos/${participant.slug}/`}>
+                  <span>{participant.name}</span><span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    ) : (
+      <>
+        <header class="edition-header">
+          <div class="edition-header__copy">
+            <p class="eyebrow">Archivo ENFOCOSUR · {year}{versionLabel && ` · ${versionLabel}`}</p>
+            <h1 class="edition-header__title">{title}</h1>
+            <p class="edition-header__description">{description}</p>
+            {theme && <p class="edition-theme"><span class="edition-theme__label">Temática</span> «{theme}»</p>}
+            {dateLabel && <p class="edition-facts">Inauguración: {dateLabel}{convocationTime && ` · Convocatoria ${convocationTime} horas`}{venue && ` · ${venue}`}</p>}
+          </div>
+          {edition.data.coverImage ? (
+            <figure class="edition-cover">
+              <img src={publicAsset(edition.data.coverImage.src)} alt={edition.data.coverImage.alt} />
+              <figcaption><strong>{edition.data.coverImage.title}</strong><span>{edition.data.coverImage.description}</span><span>{edition.data.coverImage.credit}</span></figcaption>
+            </figure>
+          ) : <ImagePlaceholder alt={`Espacio reservado para la fotografía o afiche principal de ENFOCOSUR ${year}.`} label="Fotografía o afiche pendiente" credit="Crédito pendiente de incorporación." />}
+        </header>
+
+        <section class="edition-section" aria-labelledby="edition-presentation">
+          <SectionHeading id="edition-presentation" eyebrow="Presentación" title="La edición" />
+          <div class="edition-prose"><Content /></div>
+        </section>
+
+        <section class="edition-section" aria-labelledby="edition-gallery">
+          <SectionHeading id="edition-gallery" eyebrow="Archivo visual" title="Galería fotográfica" />
+          {galleries.length ? galleries.map((gallery) => (
+            <div class="edition-gallery">
+              <h3>{gallery.title}</h3>
+              {gallery.description && <p>{gallery.description}</p>}
+              <div class="edition-gallery__grid">
+                {gallery.images.map((image) => (
+                  <figure class="edition-gallery__figure">
+                    <img src={publicAsset(image.src)} alt={image.alt} loading="lazy" />
+                    <figcaption class="image-placeholder__caption"><span>{image.description}</span><span>{image.credit}</span></figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )) : <p class="editorial-note">Las fotografías de esta edición están pendientes de incorporación.</p>}
+        </section>
+
+        <section class="edition-section" aria-labelledby="edition-activities">
+          <SectionHeading id="edition-activities" eyebrow="Registro" title="Actividades" />
+          {program.length ? (
+            <>
+              <h3 class="edition-subheading">Programa disponible</h3>
+              <p class="editorial-note edition-program__note">Programa disponible parcialmente según los antecedentes de la invitación.</p>
+              <ol class="edition-program">
+                {program.map((item) => (
+                  <li class="edition-program__item">
+                    <time class="edition-program__time" datetime={`${item.date.toISOString().slice(0, 10)}${item.startTime ? `T${item.startTime}:00` : ''}`}>{item.startTime ?? item.date.toLocaleDateString('es-CL', { timeZone: 'UTC' })}</time>
+                    <div><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}</div>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : <p class="editorial-note">El registro de actividades está pendiente de incorporación.</p>}
+          {activities.length ? activities.map((activity) => <p>{activity.title} — {activity.description}</p>) : <p class="editorial-note edition-activity-record">El registro fotográfico y documental de las actividades está pendiente de incorporación.</p>}
+        </section>
+
+        <section class="edition-section" aria-labelledby="edition-documents">
+          <SectionHeading id="edition-documents" eyebrow="Archivo" title="Material documental" />
+          {documents.length ? (
+            <ul class="edition-documents">
+              {documents.map((document) => {
+                const src = `${base}${document.src.replace(/^\/+/, '')}`;
+                return (
+                  <li class="edition-document">
+                    {document.format === 'image' ? (
+                      <figure>
+                        <a href={src} aria-label={`Abrir documento: ${document.title}`}><img src={src} alt={document.title} loading="lazy" /></a>
+                        <figcaption><strong>{document.title}</strong>{document.description && <span>{document.description}</span>}</figcaption>
+                      </figure>
+                    ) : (
+                      <a href={src} class="edition-document__link">{document.title} <span aria-hidden="true">↗</span>{document.description && <span>{document.description}</span>}</a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p class="editorial-note">Los afiches y otros documentos de esta edición están pendientes de incorporación.</p>}
+        </section>
+      </>
+    )}
+
+    <footer class="edition-page__footer">
+      <ActionLink href={`${base}enfocosur/`} variant="secondary"><span aria-hidden="true">←</span> Volver al archivo ENFOCOSUR</ActionLink>
+      <nav class="edition-years" aria-label="Otras ediciones">
+        {[2026, 2025, 2024, 2023].filter((editionYear) => editionYear !== year).map((editionYear) => (
+          <a href={`${base}enfocosur/${editionYear}/`}>{editionYear}</a>
+        ))}
+      </nav>
+    </footer>
+  </article>
+</BaseLayout>

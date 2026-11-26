@@ -1,0 +1,62 @@
+# Dependencies and package-manager state
+node_modules/
+.pnpm-store/
+
+# Astro and generated output
+.astro/
+dist/
+coverage/
+
+# Local archives and work folders; never store the full photo archive in this repository.
+/originales/
+/originals/
+/respaldo/
+/respaldos/
+/respaldos-fotograficos/
+/backup/
+/backups/
+**/respaldo/
+**/respaldos/
+**/respaldos-fotograficos/
+**/backup/
+**/backups/
+**/originales/
+**/originals/
+**/raw/
+**/masters/
+
+# Camera RAW and editing master formats (case-insensitive patterns for Windows and CI).
+*.[cC][rR]2
+*.[cC][rR]3
+*.[nN][eE][fF]
+*.[nN][rR][wW]
+*.[aA][rR][wW]
+*.[rR][aA][wW]
+*.[dD][nN][gG]
+*.[rR][aA][fF]
+*.[oO][rR][fF]
+*.[rR][wW]2
+*.[pP][eE][fF]
+*.[sS][rR][wW]
+*.[3][fF][rR]
+*.[fF][fF][fF]
+*.[iI][iI][qQ]
+*.[eE][iI][pP]
+*.[hH][eE][iI][cC]
+*.[pP][sS][dD]
+*.[pP][sS][bB]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[xX][mM][pP]
+*.[aA][aA][eE]
+
+# Temporary and editor files
+*.[tT][mM][pP]
+*.[tT][eE][mM][pP]
+*.[bB][aA][kK]
+*.[sS][wW][pP]
+*.[sS][wW][oO]
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import ActionLink from '../../components/ActionLink.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL;
+const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${base}${src.replace(/^\/+/, '')}`;
+const editions = (await getCollection('editions')).sort((a, b) => b.data.year - a.data.year);
+const featured = editions.find((edition) => edition.data.year === 2026);
+---
+
+<BaseLayout
+  title="ENFOCOSUR — Festival de Fotografía del Cono Sur"
+  description="Archivo visual e histórico de ENFOCOSUR, Festival de Fotografía del Cono Sur, organizado en vínculo con la Asociación de Fotógrafos de Cañete."
+>
+  <section class="festival-intro container">
+    <div class="festival-intro__copy">
+      <p class="eyebrow">Archivo del festival · Cañete</p>
+      <h1 class="festival-intro__title">ENFOCOSUR</h1>
+      <p class="festival-intro__subtitle">Festival de Fotografía del Cono Sur</p>
+      <p class="festival-intro__description">Un espacio para reunir y consultar las distintas ediciones del festival y sus registros fotográficos y documentales.</p>
+    </div>
+    <div class="festival-intro__image">
+      <ImagePlaceholder alt="Espacio reservado para una imagen de presentación oficial de ENFOCOSUR." label="Imagen principal pendiente" credit="Crédito fotográfico pendiente de incorporación." />
+    </div>
+  </section>
+
+  {featured && (
+    <section class="festival-feature page-section" aria-labelledby="festival-feature-title">
+      <div class="container festival-feature__inner">
+        <div class="festival-feature__copy">
+          <p class="eyebrow">Edición destacada · Actual</p>
+          <h2 class="festival-feature__title" id="festival-feature-title">ENFOCOSUR 2026</h2>
+          <p class="editorial-note">{featured.data.description}</p>
+          <ActionLink href={`${base}enfocosur/2026/`}>Explorar edición <span aria-hidden="true">↗</span></ActionLink>
+        </div>
+        <div class="festival-feature__image">
+          {featured.data.coverImage ? (
+            <figure class="edition-cover">
+              <img src={publicAsset(featured.data.coverImage.src)} alt={featured.data.coverImage.alt} loading="lazy" />
+              <figcaption><strong>{featured.data.coverImage.title}</strong><span>{featured.data.coverImage.description}</span><span>{featured.data.coverImage.credit}</span></figcaption>
+            </figure>
+          ) : <ImagePlaceholder alt="Espacio reservado para la fotografía oficial de ENFOCOSUR 2026." label="Fotografía oficial pendiente" credit="Crédito fotográfico pendiente de incorporación." />}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="page-section festival-archive" aria-labelledby="festival-archive-title">
+    <div class="container">
+      <SectionHeading id="festival-archive-title" eyebrow="Archivo · 2023—2026" title="Ediciones" description="Consulta el archivo del festival por año." />
+      <ol class="festival-editions">
+        {editions.map((edition) => (
+          <li class:list={['festival-editions__item', edition.data.year === 2026 && 'festival-editions__item--featured']}>
+            <a class="festival-edition" href={`${base}enfocosur/${edition.data.year}/`}>
+              {edition.data.coverImage ? (
+                <figure class="festival-edition__cover">
+                  <img src={publicAsset(edition.data.coverImage.src)} alt={edition.data.coverImage.alt} loading="lazy" />
+                </figure>
+              ) : <ImagePlaceholder alt={`Espacio reservado para una imagen de ENFOCOSUR ${edition.data.year}.`} label="Imagen pendiente" />}
+              <span class="festival-edition__meta">
+                <span class="festival-edition__year">{edition.data.year}</span>
+                <span class="festival-edition__link">Ver edición <span aria-hidden="true">↗</span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="festival-credit page-section">
+    <div class="container festival-credit__inner">
+      <p class="eyebrow">Una iniciativa vinculada a</p>
+      <p class="festival-credit__name">Asociación de Fotógrafos de Cañete</p>
+    </div>
+  </section>
+</BaseLayout>
