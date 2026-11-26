@@ -171,11 +171,14 @@ summary:focus-visible {
 .carousel__control:hover { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
 
 .edition-list { display: grid; margin: 0; padding: 0; border-top: 1px solid var(--color-line); list-style: none; }
-.edition-list__item { display: grid; grid-template-columns: minmax(5rem, 0.25fr) minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); min-height: 5rem; padding-block: var(--space-4); border-bottom: 1px solid var(--color-line); }
+.edition-list__item { border-bottom: 1px solid var(--color-line); }
+.edition-list__link { display: grid; grid-template-columns: minmax(5rem, 0.65fr) minmax(7rem, 0.8fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto; align-items: center; gap: clamp(0.75rem, 2vw, 2rem); min-height: 5.5rem; padding: var(--space-3) var(--space-2); color: var(--color-ink); text-decoration: none; transition: background-color 160ms ease; }
+.edition-list__link:hover { background: var(--color-surface-soft); }
+.edition-list__link:focus-visible { position: relative; z-index: 1; }
 .edition-list__year { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: var(--font-weight-semibold); letter-spacing: -0.06em; line-height: 1; }
-.edition-list__details { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-6); color: var(--color-muted); font-size: 0.8125rem; line-height: 1.5; }
-.edition-list__details strong { color: var(--color-ink); font-weight: var(--font-weight-medium); }
+.edition-list__version, .edition-list__theme, .edition-list__place { color: var(--color-muted); font-size: 0.8125rem; line-height: 1.45; }
 .edition-list__version { color: var(--color-ink); font-weight: var(--font-weight-semibold); }
+.edition-list__theme strong, .edition-list__place strong { color: var(--color-ink); font-weight: var(--font-weight-medium); }
 .edition-list__current { padding: var(--space-1) var(--space-2); background: var(--color-accent); color: var(--color-ink); font-size: 0.6875rem; font-weight: var(--font-weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; }
 
 .home-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -185,16 +188,24 @@ summary:focus-visible {
 
 .festival-intro { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(2.5rem, 5vw, 4rem); }
 .festival-intro__copy { max-width: 35rem; }
-.festival-intro__title { margin: var(--space-4) 0 0; font-size: clamp(3.25rem, 8vw, 7rem); font-weight: var(--font-weight-semibold); letter-spacing: -0.085em; line-height: 0.92; overflow-wrap: anywhere; }
+.festival-intro__title { margin: var(--space-4) 0 0; font-size: clamp(2.75rem, 7.5vw, 6.75rem); font-weight: var(--font-weight-semibold); letter-spacing: -0.085em; line-height: 0.92; }
+.festival-intro__title > span { display: block; white-space: nowrap; }
 .festival-intro__subtitle { margin: var(--space-4) 0 0; font-size: clamp(1.125rem, 2vw, 1.5rem); font-weight: var(--font-weight-medium); letter-spacing: -0.035em; line-height: 1.25; }
 .festival-intro__description { max-width: 32rem; margin: var(--space-6) 0 0; color: var(--color-muted); }
-.festival-intro__image .image-placeholder__visual { min-height: 0; aspect-ratio: 1.35 / 1; }
+.festival-intro__poster { display: grid; justify-items: center; gap: var(--space-2); margin: 0; }
+.festival-intro__poster img { display: block; width: 100%; max-height: min(62vh, 38rem); height: auto; object-fit: contain; }
+.festival-intro__poster figcaption { color: var(--color-muted); font-size: 0.75rem; line-height: 1.5; }
+.festival-intro__image > .image-placeholder .image-placeholder__visual { min-height: 0; aspect-ratio: 1.35 / 1; }
 .festival-feature { background: var(--color-surface-soft); }
 .festival-feature.page-section { padding-block: clamp(2.5rem, 4vw, 3.5rem); }
 .festival-feature__inner { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); }
 .festival-feature__copy { display: grid; justify-items: start; gap: var(--space-4); }
 .festival-feature__title { margin: 0; font-size: clamp(2.25rem, 5.5vw, 4.5rem); font-weight: var(--font-weight-semibold); letter-spacing: -0.075em; line-height: 0.98; overflow-wrap: anywhere; }
 .festival-feature__image .image-placeholder__visual { min-height: 0; aspect-ratio: 1.5 / 1; background: var(--color-paper); }
+.festival-feature__poster { display: grid; gap: var(--space-3); margin: 0; }
+.festival-feature__poster img { display: block; width: 100%; max-height: min(62vh, 38rem); height: auto; object-fit: contain; }
+.festival-feature__poster figcaption { display: grid; gap: var(--space-1); color: var(--color-muted); font-size: 0.75rem; line-height: 1.5; }
+.festival-feature__poster figcaption strong { color: var(--color-ink); font-weight: var(--font-weight-medium); }
 .edition-cover { display: grid; gap: var(--space-3); margin: 0; }
 .edition-cover img { width: 100%; height: auto; max-height: min(70vh, 48rem); border: 1px solid var(--color-line); background: var(--color-surface-soft); object-fit: contain; }
 .edition-cover figcaption { display: grid; gap: var(--space-1); color: var(--color-muted); font-size: 0.75rem; }
@@ -210,6 +221,9 @@ summary:focus-visible {
 .festival-edition .image-placeholder__visual, .festival-edition__cover { min-height: 0; aspect-ratio: 1.6 / 1; }
 .festival-edition__cover { display: grid; margin: 0; place-items: center; overflow: hidden; border: 1px solid var(--color-line); background: var(--color-surface-soft); }
 .festival-edition__cover img { width: 100%; height: 100%; object-fit: contain; }
+.festival-edition__cover--poster { width: clamp(4rem, 7vw, 5rem); aspect-ratio: 2 / 3; }
+.festival-edition__identity { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.festival-edition__current { padding: var(--space-1) var(--space-2); background: var(--color-accent); color: var(--color-ink); font-size: 0.625rem; font-weight: var(--font-weight-semibold); letter-spacing: 0.08em; }
 .festival-edition:hover .image-placeholder__label { border-color: var(--color-ink); background: var(--color-accent); }
 .festival-edition__meta { display: contents; }
 .festival-edition__year { font-size: clamp(2rem, 4vw, 3rem); font-weight: var(--font-weight-semibold); letter-spacing: -0.07em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -294,6 +308,14 @@ summary:focus-visible {
 .edition-2026__catalogue a span:first-child { font-size: 0.9375rem; font-weight: var(--font-weight-medium); }
 .edition-2026__catalogue a span:last-child { flex: 0 0 auto; color: var(--color-muted); }
 .photographer-profile { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-bottom: clamp(3rem, 6vw, 5rem); border-bottom: 1px solid var(--color-line); }
+.photographer-edition-reference { display: inline-flex; max-width: 100%; align-items: center; gap: var(--space-3); margin-bottom: var(--space-6); color: var(--color-ink); text-decoration: none; }
+.photographer-edition-reference img { display: block; width: 2.5rem; height: 3.25rem; border: 1px solid var(--color-line); background: var(--color-surface-soft); object-fit: contain; }
+.photographer-edition-reference__label { display: grid; gap: var(--space-1); }
+.photographer-edition-reference__label .eyebrow { margin: 0; font-size: 0.625rem; }
+.photographer-edition-reference__label strong { font-size: 0.8125rem; font-weight: var(--font-weight-medium); }
+.photographer-edition-reference__arrow { color: var(--color-muted); font-size: 0.8125rem; }
+.photographer-edition-reference:hover .photographer-edition-reference__label strong { text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.25em; }
+.photographer-edition-reference:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
 .photographer-profile__name { margin: var(--space-4) 0 var(--space-6); font-size: clamp(2.5rem, 6vw, 5rem); font-weight: var(--font-weight-semibold); letter-spacing: -0.075em; line-height: 0.98; overflow-wrap: anywhere; }
 .photographer-profile__portrait .image-placeholder__visual { min-height: 0; aspect-ratio: 4 / 5; }
 .photographer-profile__biography, .photographer-profile__work { padding-block: clamp(3rem, 5vw, 4rem); border-bottom: 1px solid var(--color-line); }
@@ -381,21 +403,24 @@ summary:focus-visible {
   .edition-2026__section-heading { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--space-3); }
   .edition-2026__catalogue { grid-template-columns: minmax(0, 1fr); }
   .edition-2026__axes li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  .festival-intro__title { font-size: clamp(3rem, 16vw, 5rem); }
+  .festival-intro__title { font-size: clamp(2.5rem, 14vw, 4.5rem); }
   .festival-intro__image { grid-row: 1; }
   .festival-feature__image { grid-row: 1; }
   .festival-edition { grid-template-columns: minmax(5.5rem, 0.32fr) minmax(0, 1fr) auto; gap: var(--space-3); }
   .festival-edition > .image-placeholder, .festival-edition__cover { width: clamp(5.5rem, 24vw, 8rem); }
+  .festival-edition__cover--poster { width: clamp(3.5rem, 17vw, 4.5rem); }
   .festival-edition__year { font-size: clamp(1.75rem, 8vw, 2.5rem); }
   .festival-editions__item--featured .festival-edition__year { font-size: clamp(2.25rem, 10vw, 3rem); }
   .festival-edition__link { font-size: 0.6875rem; }
   .edition-gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .edition-documents { grid-template-columns: minmax(0, 1fr); }
   .edition-program__item { grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-3); }
-  .edition-list__item { grid-template-columns: 4.25rem minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
-  .edition-list__details, .edition-list__current { grid-column: 2; }
-  .edition-list__details { display: grid; gap: var(--space-1); }
-  .edition-list__current { justify-self: start; }
+  .edition-list__link { grid-template-columns: minmax(4rem, 0.65fr) minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding-inline: 0; }
+  .edition-list__year { grid-column: 1; }
+  .edition-list__version { grid-column: 2; }
+  .edition-list__theme { grid-column: 1; }
+  .edition-list__place { grid-column: 2; }
+  .edition-list__current { grid-column: 1 / -1; justify-self: start; }
   .home-index { grid-template-columns: minmax(0, 1fr); }
   .home-index__section, .home-index__section + .home-index__section { min-height: 0; padding: var(--space-6) 0; border-left: 0; }
   .home-index__section + .home-index__section { border-top: 1px solid var(--color-line); }

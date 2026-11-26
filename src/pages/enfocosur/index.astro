@@ -18,12 +18,17 @@ const featured = editions.find((edition) => edition.data.year === 2026);
   <section class="festival-intro container">
     <div class="festival-intro__copy">
       <p class="eyebrow">Archivo del festival · Cañete</p>
-      <h1 class="festival-intro__title">ENFOCOSUR</h1>
+      <h1 class="festival-intro__title"><span>ENFOCO</span><span>SUR</span></h1>
       <p class="festival-intro__subtitle">Festival de Fotografía del Cono Sur</p>
       <p class="festival-intro__description">Un espacio para reunir y consultar las distintas ediciones del festival y sus registros fotográficos y documentales.</p>
     </div>
     <div class="festival-intro__image">
-      <ImagePlaceholder alt="Espacio reservado para una imagen de presentación oficial de ENFOCOSUR." label="Imagen principal pendiente" credit="Crédito fotográfico pendiente de incorporación." />
+      {featured?.data.poster ? (
+        <figure class="festival-intro__poster">
+          <img src={publicAsset(featured.data.poster.src)} alt={featured.data.poster.alt} loading="eager" />
+          <figcaption>{featured.data.poster.credit}</figcaption>
+        </figure>
+      ) : <ImagePlaceholder alt="Espacio reservado para una imagen de presentación oficial de ENFOCOSUR." label="Imagen principal pendiente" credit="Crédito fotográfico pendiente de incorporación." />}
     </div>
   </section>
 
@@ -37,10 +42,10 @@ const featured = editions.find((edition) => edition.data.year === 2026);
           <ActionLink href={`${base}enfocosur/2026/`}>Explorar edición <span aria-hidden="true">↗</span></ActionLink>
         </div>
         <div class="festival-feature__image">
-          {featured.data.coverImage ? (
-            <figure class="edition-cover">
-              <img src={publicAsset(featured.data.coverImage.src)} alt={featured.data.coverImage.alt} loading="lazy" />
-              <figcaption><strong>{featured.data.coverImage.title}</strong><span>{featured.data.coverImage.description}</span><span>{featured.data.coverImage.credit}</span></figcaption>
+          {featured.data.poster ? (
+            <figure class="festival-feature__poster">
+              <img src={publicAsset(featured.data.poster.src)} alt={featured.data.poster.alt} loading="lazy" />
+              <figcaption><strong>{featured.data.poster.title}</strong><span>{featured.data.poster.description}</span><span>{featured.data.poster.credit}</span></figcaption>
             </figure>
           ) : <ImagePlaceholder alt="Espacio reservado para la fotografía oficial de ENFOCOSUR 2026." label="Fotografía oficial pendiente" credit="Crédito fotográfico pendiente de incorporación." />}
         </div>
@@ -52,21 +57,27 @@ const featured = editions.find((edition) => edition.data.year === 2026);
     <div class="container">
       <SectionHeading id="festival-archive-title" eyebrow="Archivo · 2023—2026" title="Ediciones" description="Consulta el archivo del festival por año." />
       <ol class="festival-editions">
-        {editions.map((edition) => (
-          <li class:list={['festival-editions__item', edition.data.year === 2026 && 'festival-editions__item--featured']}>
-            <a class="festival-edition" href={`${base}enfocosur/${edition.data.year}/`}>
-              {edition.data.coverImage ? (
-                <figure class="festival-edition__cover">
-                  <img src={publicAsset(edition.data.coverImage.src)} alt={edition.data.coverImage.alt} loading="lazy" />
-                </figure>
-              ) : <ImagePlaceholder alt={`Espacio reservado para una imagen de ENFOCOSUR ${edition.data.year}.`} label="Imagen pendiente" />}
-              <span class="festival-edition__meta">
-                <span class="festival-edition__year">{edition.data.year}</span>
-                <span class="festival-edition__link">Ver edición <span aria-hidden="true">↗</span></span>
-              </span>
-            </a>
-          </li>
-        ))}
+        {editions.map((edition) => {
+          const archiveImage = edition.data.year === 2026 ? edition.data.poster : edition.data.coverImage;
+          return (
+            <li class:list={['festival-editions__item', edition.data.year === 2026 && 'festival-editions__item--featured']}>
+              <a class="festival-edition" href={`${base}enfocosur/${edition.data.year}/`}>
+                {archiveImage ? (
+                  <figure class:list={['festival-edition__cover', edition.data.year === 2026 && 'festival-edition__cover--poster']}>
+                    <img src={publicAsset(archiveImage.src)} alt={archiveImage.alt} loading="lazy" />
+                  </figure>
+                ) : <ImagePlaceholder alt={`Espacio reservado para una imagen de ENFOCOSUR ${edition.data.year}.`} label="Imagen pendiente" />}
+                <span class="festival-edition__meta">
+                  <span class="festival-edition__identity">
+                    <span class="festival-edition__year">{edition.data.year}</span>
+                    {edition.data.year === 2026 && <span class="festival-edition__current">VERSIÓN ACTUAL</span>}
+                  </span>
+                  <span class="festival-edition__link">Ver edición <span aria-hidden="true">↗</span></span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ol>
     </div>
   </section>

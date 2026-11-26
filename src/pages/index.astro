@@ -6,7 +6,8 @@ import SectionHeading from '../components/SectionHeading.astro';
 
 const editions = (await getCollection('editions')).sort((a, b) => b.data.year - a.data.year);
 const romanVersions: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
-const aboutUrl = `${import.meta.env.BASE_URL}nosotros/`;
+const base = import.meta.env.BASE_URL;
+const aboutUrl = `${base}nosotros/`;
 ---
 
 <BaseLayout
@@ -25,13 +26,13 @@ const aboutUrl = `${import.meta.env.BASE_URL}nosotros/`;
       <ol class="edition-list">
         {editions.map((edition) => (
           <li class="edition-list__item" id={`edicion-${edition.data.year}`}>
-            <span class="edition-list__year">{edition.data.year}</span>
-            <div class="edition-list__details">
+            <a class="edition-list__link" href={`${base}enfocosur/${edition.data.year}/`}>
+              <span class="edition-list__year">{edition.data.year}</span>
               <span class="edition-list__version">{romanVersions[edition.data.editionNumber ?? 0] ?? 'Versión'}{edition.data.editionNumber ? ' versión' : ' por confirmar'}</span>
-              <span><strong>Temática:</strong> {edition.data.theme ?? 'No documentada'}</span>
-              <span><strong>{edition.data.year === 2026 ? 'Lugar programado:' : 'Lugar:'}</strong> {edition.data.venue ?? 'No especificado'}</span>
-            </div>
-            {edition.data.year === 2026 && <span class="edition-list__current">Edición protagonista</span>}
+              <span class="edition-list__theme"><strong>Temática:</strong> {edition.data.theme ?? 'No documentada'}</span>
+              <span class="edition-list__place"><strong>{edition.data.year === 2026 ? 'Lugar programado:' : 'Lugar:'}</strong> {edition.data.venue ?? 'No especificado'}</span>
+              {edition.data.year === 2026 && <span class="edition-list__current">VERSIÓN ACTUAL</span>}
+            </a>
           </li>
         ))}
       </ol>
@@ -86,5 +87,11 @@ const aboutUrl = `${import.meta.env.BASE_URL}nosotros/`;
 
   .home-index__about-link:hover {
     text-decoration-color: var(--color-accent);
+  }
+</style>
+
+<style is:global>
+  #ediciones .section-heading__description {
+    text-align: justify;
   }
 </style>

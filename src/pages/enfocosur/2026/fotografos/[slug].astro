@@ -11,11 +11,11 @@ export async function getStaticPaths() {
 
   return edition.data.participants.map((participant) => ({
     params: { slug: participant.slug },
-    props: { participant },
+    props: { participant, poster: edition.data.poster },
   }));
 }
 
-const { participant } = Astro.props;
+const { participant, poster } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${base}${src.replace(/^\/+/, '')}`;
 ---
@@ -28,6 +28,14 @@ const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${bas
       <a href={`${base}enfocosur/2026/#fotografos`}>Fotógrafos</a><span aria-hidden="true">/</span>
       <span>{participant.name}</span>
     </nav>
+
+    {poster && (
+      <a class="photographer-edition-reference" href={`${base}enfocosur/2026/`} aria-label="Ver ENFOCOSUR 2026">
+        <img src={publicAsset(poster.src)} alt="" aria-hidden="true" />
+        <span class="photographer-edition-reference__label"><span class="eyebrow">Edición</span><strong>ENFOCOSUR 2026</strong></span>
+        <span class="photographer-edition-reference__arrow" aria-hidden="true">↗</span>
+      </a>
+    )}
 
     <header class="photographer-profile">
       <div class="photographer-profile__copy">
