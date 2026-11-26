@@ -122,6 +122,17 @@ const news = defineCollection({
   }),
 });
 
+const mediaMentions = defineCollection({
+  loader: glob({ base: './src/content/media-mentions', pattern: '**/*.md' }),
+  schema: z.object({
+    medium: z.string().min(1),
+    title: z.string().min(1),
+    publishedAt: z.coerce.date(),
+    url: z.url(),
+    summary: z.string().min(1),
+  }),
+});
+
 const resources = defineCollection({
   loader: glob({ base: './src/content/resources', pattern: '**/*.md' }),
   schema: z.object({
@@ -135,4 +146,4 @@ const resources = defineCollection({
   }),
 });
 
-export const collections = { editions, photographers, news, resources };
+export const collections = { editions, photographers, news, mediaMentions, resources };

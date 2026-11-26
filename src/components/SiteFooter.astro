@@ -2,6 +2,7 @@
 import { primaryNavigation } from '../data/navigation';
 
 const base = import.meta.env.BASE_URL;
+const instagramUrl = 'https://www.instagram.com/afc.canete/';
 ---
 
 <footer class="site-footer">
@@ -9,11 +10,22 @@ const base = import.meta.env.BASE_URL;
     <div class="site-footer__identity">
       <p class="site-footer__name">Asociación de Fotógrafos de Cañete</p>
       <p class="site-footer__note">Sitio institucional · Contenido en preparación</p>
+      <a class="site-footer__instagram" href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Síguenos en Instagram: @afc.canete (se abre en una pestaña nueva)">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+        </svg>
+        <span><span>Síguenos en Instagram</span><strong>@afc.canete</strong></span>
+      </a>
     </div>
     <nav aria-label="Navegación del pie de página">
       <ul class="site-footer__links">
         {primaryNavigation.map((item) => (
-          <li><a href={'href' in item ? `${base}${item.href}` : `${base}#${item.anchor}`}>{item.label}</a></li>
+          <li class:list={['site-footer__nav-item', item.label === 'Noticias' && 'site-footer__nav-item--news']}>
+            <a href={'href' in item ? `${base}${item.href}` : `${base}#${item.anchor}`}>{item.label}</a>
+            {item.label === 'Noticias' && <a class="site-footer__media-link" href={`${base}medios/`}>AFC en los medios...</a>}
+          </li>
         ))}
       </ul>
     </nav>

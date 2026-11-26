@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const mentions = (await getCollection('mediaMentions')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+);
+---
+
+<BaseLayout
+  title="AFC en los medios"
+  description="Publicaciones de medios externos que mencionan a la Asociación de Fotógrafos de Cañete y sus proyectos."
+>
+  <main class="media-archive container">
+    <header class="media-archive__header">
+      <p class="eyebrow">Archivo de prensa · AFC</p>
+      <h1>AFC en los medios</h1>
+      <p>Artículos, entrevistas y reportajes publicados por medios externos sobre la Asociación de Fotógrafos de Cañete, sus integrantes, actividades y proyectos.</p>
+    </header>
+
+    <ol class="media-archive__list">
+      {mentions.map((mention) => (
+        <li>
+          <article class="media-mention">
+            <div class="media-mention__meta">
+              <p class="media-mention__outlet">{mention.data.medium}</p>
+              <time datetime={mention.data.publishedAt.toISOString()}>{mention.data.publishedAt.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>
+            </div>
+            <h2><a href={mention.data.url} target="_blank" rel="noopener noreferrer">{mention.data.title}</a></h2>
+            <p class="media-mention__summary">{mention.data.summary}</p>
+            <a class="media-mention__link" href={mention.data.url} target="_blank" rel="noopener noreferrer" aria-label={`Leer publicación original: ${mention.data.title} (se abre en una pestaña nueva)`}>Leer publicación original <span aria-hidden="true">↗</span></a>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </main>
+</BaseLayout>

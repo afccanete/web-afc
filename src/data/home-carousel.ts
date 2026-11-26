@@ -3,7 +3,7 @@ export const homeSlides = [
     id: 'enfocosur-2026',
     eyebrow: 'Festival de fotografía · 2026',
     title: 'ENFOCOSUR 2026',
-    description: 'Espacio principal para la edición 2026 de ENFOCOSUR.',
+    description: 'Conoce todo lo relacionado al ENFOCOSUR 2026',
     imageSrc: 'media/enfocosur/2026/afiche-oficial-2026.jpg.jpeg',
     imageAlt: 'Afiche vertical de ENFOCOSUR 2026, con una mujer que alza un cartel, un tronco elevado junto a una persona en una máquina y un grupo ante una pancarta, en un collage en blanco y negro con franja amarilla. Anuncia «Territorios en Tensión», Plaza de Armas de Cañete, 11 y 12 de diciembre y más de 100 fotografías al aire libre.',
     imageLabel: 'Fotografía oficial pendiente',

@@ -8,6 +8,8 @@ const editions = (await getCollection('editions')).sort((a, b) => b.data.year - 
 const romanVersions: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const base = import.meta.env.BASE_URL;
 const aboutUrl = `${base}nosotros/`;
+const mediaUrl = `${base}medios/`;
+const instagramUrl = 'https://www.instagram.com/afc.canete/';
 ---
 
 <BaseLayout
@@ -45,6 +47,7 @@ const aboutUrl = `${base}nosotros/`;
         <p class="eyebrow">Actualidad</p>
         <h2 class="home-index__title">Noticias</h2>
         <p class="editorial-note">Contenido editorial por incorporar.</p>
+        <a class="home-index__press-link" href={mediaUrl}>AFC en los medios <span aria-hidden="true">→</span></a>
       </section>
       <section class="home-index__section" id="nosotros">
         <p class="eyebrow">AFC</p>
@@ -57,6 +60,17 @@ const aboutUrl = `${base}nosotros/`;
         <h2 class="home-index__title">Recursos</h2>
         <p class="editorial-note">Recursos y publicaciones por incorporar.</p>
       </section>
+    </div>
+  </section>
+
+  <section class="page-section home-instagram" aria-labelledby="home-instagram-title">
+    <div class="container home-instagram__inner">
+      <div class="home-instagram__copy">
+        <p class="eyebrow">Comunidad AFC</p>
+        <h2 id="home-instagram-title">La fotografía también se comparte.</h2>
+        <p>Sigue a la Asociación de Fotógrafos de Cañete en Instagram y conoce nuestro trabajo, actividades, exposiciones y próximos encuentros.</p>
+      </div>
+      <a class="action-link action-link--primary home-instagram__link" href={instagramUrl} target="_blank" rel="noopener noreferrer">SEGUIR EN INSTAGRAM <span aria-hidden="true">↗</span></a>
     </div>
   </section>
 </BaseLayout>
@@ -74,7 +88,8 @@ const aboutUrl = `${base}nosotros/`;
     text-underline-offset: 0.25em;
   }
 
-  .home-index__about-link {
+  .home-index__about-link,
+  .home-index__press-link {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
@@ -85,7 +100,8 @@ const aboutUrl = `${base}nosotros/`;
     text-underline-offset: 0.25em;
   }
 
-  .home-index__about-link:hover {
+  .home-index__about-link:hover,
+  .home-index__press-link:hover {
     text-decoration-color: var(--color-accent);
   }
 </style>
