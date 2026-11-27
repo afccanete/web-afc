@@ -26,9 +26,8 @@ const featured = editions.find((edition) => edition.data.year === 2026);
       {featured?.data.poster ? (
         <figure class="festival-intro__poster">
           <img src={publicAsset(featured.data.poster.src)} alt={featured.data.poster.alt} loading="eager" />
-          <figcaption>{featured.data.poster.credit}</figcaption>
         </figure>
-      ) : <ImagePlaceholder alt="Espacio reservado para una imagen de presentación oficial de ENFOCOSUR." label="Imagen principal pendiente" credit="Crédito fotográfico pendiente de incorporación." />}
+      ) : <ImagePlaceholder alt="Espacio reservado para una imagen de presentación oficial de ENFOCOSUR." label="Imagen principal pendiente" />}
     </div>
   </section>
 
@@ -45,9 +44,8 @@ const featured = editions.find((edition) => edition.data.year === 2026);
           {featured.data.poster ? (
             <figure class="festival-feature__poster">
               <img src={publicAsset(featured.data.poster.src)} alt={featured.data.poster.alt} loading="lazy" />
-              <figcaption><strong>{featured.data.poster.title}</strong><span>{featured.data.poster.description}</span><span>{featured.data.poster.credit}</span></figcaption>
             </figure>
-          ) : <ImagePlaceholder alt="Espacio reservado para la fotografía oficial de ENFOCOSUR 2026." label="Fotografía oficial pendiente" credit="Crédito fotográfico pendiente de incorporación." />}
+          ) : <ImagePlaceholder alt="Espacio reservado para la fotografía oficial de ENFOCOSUR 2026." label="Fotografía oficial pendiente" />}
         </div>
       </div>
     </section>

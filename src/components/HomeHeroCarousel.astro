@@ -37,9 +37,8 @@ const base = import.meta.env.BASE_URL;
             {'imageSrc' in slide && slide.imageSrc ? (
               <figure class="hero-slide__poster">
                 <img src={`${base}${slide.imageSrc}`} alt={slide.imageAlt} loading="eager" />
-                <figcaption>{slide.credit}</figcaption>
               </figure>
-            ) : <ImagePlaceholder alt={slide.imageAlt} label={slide.imageLabel} credit={slide.credit} />}
+            ) : <ImagePlaceholder alt={slide.imageAlt} label={slide.imageLabel} />}
           </div>
         </article>
       ))}

@@ -2,15 +2,13 @@
 interface Props {
   alt: string;
   label: string;
-  credit?: string;
 }
 
-const { alt, label, credit } = Astro.props;
+const { alt, label } = Astro.props;
 ---
 
 <figure class="image-placeholder">
   <div class="image-placeholder__visual" role="img" aria-label={alt}>
     <span class="image-placeholder__label">{label}</span>
   </div>
-  {credit && <figcaption class="image-placeholder__caption"><span>{credit}</span></figcaption>}
 </figure>

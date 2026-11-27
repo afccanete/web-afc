@@ -44,7 +44,6 @@ const dateLabel = inaugurationDate?.toLocaleDateString('es-CL', { day: 'numeric'
             {edition.data.poster ? (
               <figure class="edition-2026__poster">
                 <img src={publicAsset(edition.data.poster.src)} alt={edition.data.poster.alt} loading="eager" />
-                <figcaption><strong>{edition.data.poster.title}</strong><span>{edition.data.poster.description}</span><span>{edition.data.poster.credit}</span></figcaption>
               </figure>
             ) : <ImagePlaceholder alt="Espacio reservado para el afiche oficial de ENFOCOSUR 2026." label="Afiche oficial pendiente" />}
             <div class="edition-2026__editorial"><Content /></div>
@@ -90,9 +89,8 @@ const dateLabel = inaugurationDate?.toLocaleDateString('es-CL', { day: 'numeric'
           {edition.data.coverImage ? (
             <figure class="edition-cover">
               <img src={publicAsset(edition.data.coverImage.src)} alt={edition.data.coverImage.alt} />
-              <figcaption><strong>{edition.data.coverImage.title}</strong><span>{edition.data.coverImage.description}</span><span>{edition.data.coverImage.credit}</span></figcaption>
             </figure>
-          ) : <ImagePlaceholder alt={`Espacio reservado para la fotografía o afiche principal de ENFOCOSUR ${year}.`} label="Fotografía o afiche pendiente" credit="Crédito pendiente de incorporación." />}
+          ) : <ImagePlaceholder alt={`Espacio reservado para la fotografía o afiche principal de ENFOCOSUR ${year}.`} label="Fotografía o afiche pendiente" />}
         </header>
 
         <section class="edition-section" aria-labelledby="edition-presentation">
@@ -110,7 +108,6 @@ const dateLabel = inaugurationDate?.toLocaleDateString('es-CL', { day: 'numeric'
                 {gallery.images.map((image) => (
                   <figure class="edition-gallery__figure">
                     <img src={publicAsset(image.src)} alt={image.alt} loading="lazy" />
-                    <figcaption class="image-placeholder__caption"><span>{image.description}</span><span>{image.credit}</span></figcaption>
                   </figure>
                 ))}
               </div>
@@ -148,7 +145,6 @@ const dateLabel = inaugurationDate?.toLocaleDateString('es-CL', { day: 'numeric'
                     {document.format === 'image' ? (
                       <figure>
                         <a href={src} aria-label={`Abrir documento: ${document.title}`}><img src={src} alt={document.title} loading="lazy" /></a>
-                        <figcaption><strong>{document.title}</strong>{document.description && <span>{document.description}</span>}</figcaption>
                       </figure>
                     ) : (
                       <a href={src} class="edition-document__link">{document.title} <span aria-hidden="true">↗</span>{document.description && <span>{document.description}</span>}</a>

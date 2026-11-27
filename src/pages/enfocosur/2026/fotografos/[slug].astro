@@ -18,6 +18,9 @@ export async function getStaticPaths() {
 const { participant, poster } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${base}${src.replace(/^\/+/, '')}`;
+const instagramUrl = participant.instagramHandle
+  ? `https://www.instagram.com/${participant.instagramHandle.slice(1)}/`
+  : undefined;
 ---
 
 <BaseLayout title={`${participant.name} — ENFOCOSUR 2026`} description={`Ficha de ${participant.name}, participante de ENFOCOSUR 2026.`}>
@@ -41,22 +44,34 @@ const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${bas
       <div class="photographer-profile__copy">
         <p class="eyebrow">Participante · ENFOCOSUR 2026</p>
         <h1 class="photographer-profile__name">{participant.name}</h1>
-        <p class="editorial-note">La información biográfica está pendiente de incorporación.</p>
+        {(participant.city || participant.country || instagramUrl || participant.contactPhone) && (
+          <div class="photographer-profile__details">
+            {(participant.city || participant.country) && <p>{[participant.city, participant.country].filter(Boolean).join(', ')}</p>}
+            {instagramUrl && <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {participant.instagramHandle} <span aria-hidden="true">↗</span></a>}
+            {participant.contactPhone && <a href={`tel:${participant.contactPhone.replace(/[^+\d]/g, '')}`}>Teléfono {participant.contactPhone}</a>}
+          </div>
+        )}
       </div>
       <div class="photographer-profile__portrait">
         {participant.portrait ? (
           <figure class="edition-cover">
             <img src={publicAsset(participant.portrait.src)} alt={participant.portrait.alt} />
-            <figcaption><strong>{participant.portrait.title}</strong><span>{participant.portrait.description}</span><span>{participant.portrait.credit}</span></figcaption>
           </figure>
         ) : <ImagePlaceholder alt={`Retrato de ${participant.name}, pendiente de incorporación.`} label="Retrato pendiente" />}
       </div>
     </header>
 
     <section class="photographer-profile__biography" aria-labelledby="photographer-biography-title">
-      <SectionHeading id="photographer-biography-title" eyebrow="Perfil" title="Biografía" />
-      {participant.biography ? <p>{participant.biography}</p> : <p class="editorial-note">Biografía pendiente de incorporación.</p>}
+      <SectionHeading id="photographer-biography-title" eyebrow="Perfil" title={participant.authorPresentation ? 'Presentación del autor' : 'Biografía'} />
+      {participant.authorPresentation ? <p>{participant.authorPresentation}</p> : participant.biography ? <p>{participant.biography}</p> : <p class="editorial-note">Biografía pendiente de incorporación.</p>}
     </section>
+
+    {participant.workDescription && (
+      <section class="photographer-profile__statement" aria-labelledby="photographer-work-description-title">
+        <SectionHeading id="photographer-work-description-title" eyebrow="La serie" title="Sobre la obra" />
+        <p>{participant.workDescription}</p>
+      </section>
+    )}
 
     <section class="photographer-profile__work" aria-labelledby="photographer-work-title">
       <SectionHeading id="photographer-work-title" eyebrow="Selección" title="Fotografías" description="Espacio para cuatro fotografías seleccionadas." />
@@ -66,7 +81,6 @@ const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${bas
           return photo ? (
             <figure class="edition-gallery__figure">
               <img src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />
-              <figcaption class="image-placeholder__caption"><span>{photo.title}</span><span>{photo.description}</span><span>{photo.credit}</span></figcaption>
             </figure>
           ) : <ImagePlaceholder alt={`Fotografía seleccionada ${index + 1} de ${participant.name}, pendiente de incorporación.`} label={`Fotografía ${index + 1} pendiente`} />;
         })}
