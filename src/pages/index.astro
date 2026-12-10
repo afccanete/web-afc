@@ -5,6 +5,7 @@ import HomeHeroCarousel from '../components/HomeHeroCarousel.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 
 const editions = (await getCollection('editions')).sort((a, b) => b.data.year - a.data.year);
+const resources = await getCollection('resources');
 const romanVersions: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const base = import.meta.env.BASE_URL;
 const aboutUrl = `${base}nosotros/`;
@@ -58,7 +59,27 @@ const instagramUrl = 'https://www.instagram.com/afc.canete/';
       <section class="home-index__section" id="recursos">
         <p class="eyebrow">Publicaciones</p>
         <h2 class="home-index__title">Recursos</h2>
-        <p class="editorial-note">Recursos y publicaciones por incorporar.</p>
+        {resources.length > 0 ? (
+          <ul class="home-resource-list">
+            {resources.map((resource) => {
+              const downloadHref = resource.data.downloadPath
+                ? `${base}${resource.data.downloadPath}`
+                : resource.data.downloadUrl;
+              return (
+                <li class="home-resource-list__item">
+                  <p class="eyebrow">{resource.data.format ?? 'Recurso'}</p>
+                  <h3>{resource.data.title}</h3>
+                  <p class="editorial-note">{resource.data.summary}</p>
+                  {downloadHref && (
+                    <a class="action-link action-link--secondary" href={downloadHref} download={resource.data.downloadPath ? true : undefined}>
+                      Descargar {resource.data.format?.toUpperCase() ?? 'recurso'} <span aria-hidden="true">↓</span>
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p class="editorial-note">Recursos y publicaciones por incorporar.</p>}
       </section>
     </div>
   </section>
@@ -103,6 +124,29 @@ const instagramUrl = 'https://www.instagram.com/afc.canete/';
   .home-index__about-link:hover,
   .home-index__press-link:hover {
     text-decoration-color: var(--color-accent);
+  }
+
+  .home-resource-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-resource-list__item {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .home-resource-list__item h3 {
+    margin: var(--space-2) 0;
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+  }
+
+  .home-resource-list__item .action-link {
+    margin-top: var(--space-3);
   }
 </style>
 
