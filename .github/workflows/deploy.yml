@@ -16,6 +16,9 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      AFC_SITE_URL: https://fotografoscanete.cl
+      AFC_SITE_BASE: ''
     permissions:
       contents: read
     steps:
