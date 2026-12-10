@@ -16,7 +16,6 @@ const participantSchema = z.object({
   country: z.string().min(1).optional(),
   city: z.string().min(1).optional(),
   instagramHandle: z.string().regex(/^@[A-Za-z0-9._]+$/).optional(),
-  contactPhone: z.string().min(1).optional(),
   authorPresentation: z.string().min(1).optional(),
   workDescription: z.string().min(1).optional(),
   biography: z.string().optional(),

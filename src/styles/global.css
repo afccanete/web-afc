@@ -339,8 +339,20 @@ summary:focus-visible {
 .photographer-profile__biography > p { max-width: 48rem; margin: 0 0 0 clamp(0rem, 8vw, 8.5rem); }
 .photographer-profile__statement > p { max-width: 48rem; margin: 0 0 0 clamp(0rem, 8vw, 8.5rem); color: var(--color-muted); }
 .photographer-profile__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+.photo-lightbox__trigger { display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.photo-lightbox__trigger img { width: 100%; height: auto; border: 1px solid var(--color-line); }
 .photographer-profile__photos .image-placeholder__visual { min-height: 0; aspect-ratio: 4 / 3; }
 .photographer-profile__footer { padding-top: var(--space-8); }
+
+.photo-lightbox[open] { position: fixed; z-index: 100; display: grid; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; place-items: center; border: 0; background: rgb(17 17 17 / 96%); color: var(--color-paper); }
+.photo-lightbox::backdrop { background: rgb(17 17 17 / 96%); }
+.photo-lightbox__stage { position: relative; display: grid; width: 100%; height: 100%; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; justify-items: center; gap: clamp(0.5rem, 2vw, 2rem); padding: clamp(1rem, 3vw, 3rem); touch-action: none; }
+.photo-lightbox__frame { display: grid; width: 100%; height: 100%; min-width: 0; margin: 0; place-items: center; }
+.photo-lightbox__frame img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 6rem); object-fit: contain; }
+.photo-lightbox__control, .photo-lightbox__close { display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid rgb(255 255 255 / 60%); background: transparent; color: var(--color-paper); font-size: 1.5rem; line-height: 1; }
+.photo-lightbox__control:hover, .photo-lightbox__close:hover { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-ink); }
+.photo-lightbox__close { position: absolute; z-index: 1; top: clamp(1rem, 3vw, 2rem); right: clamp(1rem, 3vw, 2rem); font-size: 1.75rem; }
+.photo-lightbox__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
 .site-header { position: relative; z-index: 10; min-height: var(--header-height); border-bottom: 1px solid var(--color-line); background: var(--color-paper); }
 .site-header__inner { display: flex; width: min(100% - (2 * var(--page-gutter)), var(--content-width)); min-height: var(--header-height); align-items: center; justify-content: space-between; gap: var(--space-8); margin-inline: auto; }
@@ -428,6 +440,9 @@ summary:focus-visible {
   .festival-intro, .festival-feature__inner, .edition-header { grid-template-columns: minmax(0, 1fr); }
   .edition-2026__festival-layout { grid-template-areas: "poster" "editorial"; grid-template-columns: minmax(0, 1fr); }
   .photographer-profile { grid-template-columns: minmax(0, 1fr); }
+  .photo-lightbox__stage { grid-template-columns: 3rem minmax(0, 1fr) 3rem; gap: 0.25rem; padding: 0.75rem; }
+  .photo-lightbox__frame img { max-width: calc(100vw - 7rem); max-height: calc(100dvh - 5rem); }
+  .photo-lightbox__control, .photo-lightbox__close { width: 2.75rem; height: 2.75rem; }
   .edition-2026__editorial, .edition-2026__axes, .edition-2026__records, .photographer-profile__biography > p, .photographer-profile__statement > p { margin-left: 0; }
   .edition-2026__editorial p:nth-of-type(2) { text-align: left; hyphens: manual; }
   .edition-2026__section-heading { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--space-3); }

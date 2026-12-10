@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ImagePlaceholder from '../../../../components/ImagePlaceholder.astro';
+import PhotoLightbox from '../../../../components/PhotoLightbox.astro';
 import SectionHeading from '../../../../components/SectionHeading.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 
@@ -44,11 +45,10 @@ const instagramUrl = participant.instagramHandle
       <div class="photographer-profile__copy">
         <p class="eyebrow">Participante · ENFOCOSUR 2026</p>
         <h1 class="photographer-profile__name">{participant.name}</h1>
-        {(participant.city || participant.country || instagramUrl || participant.contactPhone) && (
+        {(participant.city || participant.country || instagramUrl) && (
           <div class="photographer-profile__details">
             {(participant.city || participant.country) && <p>{[participant.city, participant.country].filter(Boolean).join(', ')}</p>}
             {instagramUrl && <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {participant.instagramHandle} <span aria-hidden="true">↗</span></a>}
-            {participant.contactPhone && <a href={`tel:${participant.contactPhone.replace(/[^+\d]/g, '')}`}>Teléfono {participant.contactPhone}</a>}
           </div>
         )}
       </div>
@@ -75,16 +75,11 @@ const instagramUrl = participant.instagramHandle
 
     <section class="photographer-profile__work" aria-labelledby="photographer-work-title">
       <SectionHeading id="photographer-work-title" eyebrow="Selección" title="Fotografías" description="Espacio para cuatro fotografías seleccionadas." />
-      <div class="photographer-profile__photos">
-        {[0, 1, 2, 3].map((index) => {
-          const photo = participant.selectedPhotos[index];
-          return photo ? (
-            <figure class="edition-gallery__figure">
-              <img src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />
-            </figure>
-          ) : <ImagePlaceholder alt={`Fotografía seleccionada ${index + 1} de ${participant.name}, pendiente de incorporación.`} label={`Fotografía ${index + 1} pendiente`} />;
-        })}
-      </div>
+      <PhotoLightbox
+        photos={participant.selectedPhotos}
+        participantName={participant.name}
+        base={base}
+      />
     </section>
 
     <footer class="photographer-profile__footer">
