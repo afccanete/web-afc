@@ -3,4 +3,5 @@ export const primaryNavigation = [
   { label: 'Noticias', anchor: 'noticias' },
   { label: 'Nosotros', anchor: 'nosotros', href: 'nosotros/' },
   { label: 'Recursos', anchor: 'recursos' },
+  { label: 'Libro de visitas', anchor: 'visitas', href: 'visitas/' },
 ] as const;
