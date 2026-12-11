@@ -22,6 +22,7 @@ const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${bas
 const instagramUrl = participant.instagramHandle
   ? `https://www.instagram.com/${participant.instagramHandle.slice(1)}/`
   : undefined;
+const emailUrl = participant.email ? `mailto:${participant.email}` : undefined;
 ---
 
 <BaseLayout title={`${participant.name} — ENFOCOSUR 2026`} description={`Ficha de ${participant.name}, participante de ENFOCOSUR 2026.`}>
@@ -45,10 +46,11 @@ const instagramUrl = participant.instagramHandle
       <div class="photographer-profile__copy">
         <p class="eyebrow">Participante · ENFOCOSUR 2026</p>
         <h1 class="photographer-profile__name">{participant.name}</h1>
-        {(participant.city || participant.country || instagramUrl) && (
+        {(participant.city || participant.country || instagramUrl || emailUrl) && (
           <div class="photographer-profile__details">
             {(participant.city || participant.country) && <p>{[participant.city, participant.country].filter(Boolean).join(', ')}</p>}
             {instagramUrl && <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {participant.instagramHandle} <span aria-hidden="true">↗</span></a>}
+            {emailUrl && <a href={emailUrl}>Correo electrónico <span aria-hidden="true">↗</span></a>}
           </div>
         )}
       </div>
