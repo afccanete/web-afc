@@ -12,6 +12,7 @@ const imageCreditSchema = z.object({
 
 const participantSchema = z.object({
   name: z.string().min(1),
+  profileName: z.string().min(1).optional(),
   slug: z.string().min(1),
   country: z.string().min(1).optional(),
   city: z.string().min(1).optional(),
