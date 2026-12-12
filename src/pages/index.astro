@@ -64,7 +64,9 @@ const instagramUrl = 'https://www.instagram.com/afc.canete/';
             {resources.map((resource) => {
               const downloadHref = resource.data.downloadPath
                 ? `${base}${resource.data.downloadPath}`
-                : resource.data.downloadUrl;
+                : resource.data.linkPath
+                  ? `${base}${resource.data.linkPath}`
+                  : resource.data.downloadUrl;
               return (
                 <li class="home-resource-list__item">
                   <p class="eyebrow">{resource.data.format ?? 'Recurso'}</p>
@@ -72,7 +74,7 @@ const instagramUrl = 'https://www.instagram.com/afc.canete/';
                   <p class="editorial-note">{resource.data.summary}</p>
                   {downloadHref && (
                     <a class="action-link action-link--secondary" href={downloadHref} download={resource.data.downloadPath ? true : undefined}>
-                      Descargar {resource.data.format?.toUpperCase() ?? 'recurso'} <span aria-hidden="true">↓</span>
+                      {resource.data.linkPath ? 'Abrir herramienta' : `Descargar ${resource.data.format?.toUpperCase() ?? 'recurso'}`} <span aria-hidden="true">{resource.data.linkPath ? '↗' : '↓'}</span>
                     </a>
                   )}
                 </li>

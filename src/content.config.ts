@@ -155,6 +155,7 @@ const resources = defineCollection({
     publishedAt: z.coerce.date().optional(),
     downloadUrl: z.url().optional(),
     downloadPath: z.string().regex(/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/).optional(),
+    linkPath: z.string().regex(/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/).optional(),
     coverImage: imageCreditSchema.optional(),
   }),
 });
