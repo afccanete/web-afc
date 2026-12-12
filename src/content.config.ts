@@ -13,15 +13,20 @@ const imageCreditSchema = z.object({
 const participantSchema = z.object({
   name: z.string().min(1),
   profileName: z.string().min(1).optional(),
+  category: z.enum(['guest']).optional(),
   slug: z.string().min(1),
   country: z.string().min(1).optional(),
   city: z.string().min(1).optional(),
   email: z.email().optional(),
   instagramHandle: z.string().regex(/^@[A-Za-z0-9._]+$/).optional(),
   authorPresentation: z.string().min(1).optional(),
+  introductoryText: z.string().min(1).optional(),
+  workTitle: z.string().min(1).optional(),
   workDescription: z.string().min(1).optional(),
+  workClosing: z.string().min(1).optional(),
   biography: z.string().optional(),
   portrait: imageCreditSchema.optional(),
+  featuredWorkImage: imageCreditSchema.optional(),
   selectedPhotos: z.array(imageCreditSchema).max(4).default([]),
 });
 

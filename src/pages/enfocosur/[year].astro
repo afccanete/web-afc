@@ -69,7 +69,7 @@ const dateLabel = inaugurationDate?.toLocaleDateString('es-CL', { day: 'numeric'
             {participants.map((participant) => (
               <li>
                 <a href={`${base}enfocosur/2026/fotografos/${participant.slug}/`}>
-                  <span>{participant.name}</span><span aria-hidden="true">↗</span>
+                  <span>{participant.name}{participant.category === 'guest' && <small class="edition-2026__guest-label">Fotógrafo invitado</small>}</span><span aria-hidden="true">↗</span>
                 </a>
               </li>
             ))}

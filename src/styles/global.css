@@ -344,8 +344,17 @@ summary:focus-visible {
 .photographer-profile__details a:hover { text-decoration-color: var(--color-accent); }
 .photographer-profile__portrait .image-placeholder__visual { min-height: 0; aspect-ratio: 4 / 5; }
 .photographer-profile__biography, .photographer-profile__statement, .photographer-profile__work { padding-block: clamp(3rem, 5vw, 4rem); border-bottom: 1px solid var(--color-line); }
+.photographer-profile__intro { padding-block: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--color-line); }
+.photographer-profile__intro p { max-width: 54rem; margin: 0 auto; font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.55; }
 .photographer-profile__biography > p { max-width: 48rem; margin: 0 0 0 clamp(0rem, 8vw, 8.5rem); }
 .photographer-profile__statement > p { max-width: 48rem; margin: 0 0 0 clamp(0rem, 8vw, 8.5rem); color: var(--color-muted); }
+.photographer-profile__statement > p + p { margin-top: var(--space-4); }
+.photographer-profile__work-title { max-width: 48rem; margin: 0 0 var(--space-5) clamp(0rem, 8vw, 8.5rem); font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: var(--font-weight-medium); line-height: 1.25; }
+.photographer-profile__work-closing { color: var(--color-ink) !important; font-weight: var(--font-weight-semibold); }
+.photographer-profile__featured-image { width: min(100%, 64rem); margin: 0 auto; padding-block: clamp(2rem, 4vw, 3rem); }
+.photographer-profile__featured-image img { display: block; width: 100%; height: auto; object-fit: contain; }
+.photographer-profile__instagram-end { margin: var(--space-8) 0 0; }
+.edition-2026__guest-label { display: block; margin-top: var(--space-1); color: var(--color-muted); font-size: 0.625rem; font-weight: var(--font-weight-medium); letter-spacing: 0.06em; text-transform: uppercase; }
 .photographer-profile__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
 .photo-lightbox__trigger { display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .photo-lightbox__trigger img { width: 100%; height: auto; border: 1px solid var(--color-line); }

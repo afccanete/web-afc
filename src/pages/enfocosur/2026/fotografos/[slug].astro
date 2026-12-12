@@ -18,6 +18,7 @@ export async function getStaticPaths() {
 
 const { participant, poster } = Astro.props;
 const profileName = participant.profileName ?? participant.name;
+const isGuest = participant.category === 'guest';
 const base = import.meta.env.BASE_URL;
 const publicAsset = (src: string) => /^(https?:|data:)/.test(src) ? src : `${base}${src.replace(/^\/+/, '')}`;
 const instagramUrl = participant.instagramHandle
@@ -45,12 +46,12 @@ const emailUrl = participant.email ? `mailto:${participant.email}` : undefined;
 
     <header class="photographer-profile">
       <div class="photographer-profile__copy">
-        <p class="eyebrow">Participante · ENFOCOSUR 2026</p>
+        <p class="eyebrow">{isGuest ? 'Fotógrafo invitado · ENFOCOSUR 2026' : 'Participante · ENFOCOSUR 2026'}</p>
         <h1 class="photographer-profile__name">{profileName}</h1>
         {(participant.city || participant.country || instagramUrl || emailUrl) && (
           <div class="photographer-profile__details">
             {(participant.city || participant.country) && <p>{[participant.city, participant.country].filter(Boolean).join(', ')}</p>}
-            {instagramUrl && <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {participant.instagramHandle} <span aria-hidden="true">↗</span></a>}
+            {instagramUrl && !isGuest && <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {participant.instagramHandle} <span aria-hidden="true">↗</span></a>}
             {emailUrl && <a href={emailUrl}>Correo electrónico <span aria-hidden="true">↗</span></a>}
           </div>
         )}
@@ -64,26 +65,52 @@ const emailUrl = participant.email ? `mailto:${participant.email}` : undefined;
       </div>
     </header>
 
+    {participant.introductoryText && (
+      <section class="photographer-profile__intro" aria-label="Participación en ENFOCOSUR 2026">
+        <p>{participant.introductoryText}</p>
+      </section>
+    )}
+
     <section class="photographer-profile__biography" aria-labelledby="photographer-biography-title">
       <SectionHeading id="photographer-biography-title" eyebrow="Perfil" title={participant.authorPresentation ? 'Presentación del autor' : 'Biografía'} />
-      {participant.authorPresentation ? <p>{participant.authorPresentation}</p> : participant.biography ? <p>{participant.biography}</p> : <p class="editorial-note">Biografía pendiente de incorporación.</p>}
+      {participant.authorPresentation ? <p>{participant.authorPresentation}</p> : participant.biography ? participant.biography.split(/\n\s*\n/).map((paragraph) => <p>{paragraph}</p>) : <p class="editorial-note">Biografía pendiente de incorporación.</p>}
     </section>
+
+    {participant.featuredWorkImage ? (
+      <figure class="photographer-profile__featured-image">
+        <img src={publicAsset(participant.featuredWorkImage.src)} alt={participant.featuredWorkImage.alt} />
+      </figure>
+    ) : isGuest ? (
+      <div class="photographer-profile__featured-image">
+        <ImagePlaceholder alt="Collage original de la serie fotográfica de José Cid Baeza, pendiente de incorporación." label="Collage de la serie pendiente" />
+      </div>
+    ) : null}
 
     {participant.workDescription && (
       <section class="photographer-profile__statement" aria-labelledby="photographer-work-description-title">
         <SectionHeading id="photographer-work-description-title" eyebrow="La serie" title="Sobre la obra" />
-        <p>{participant.workDescription}</p>
+        {participant.workTitle && <h3 class="photographer-profile__work-title">{participant.workTitle}</h3>}
+        {participant.workDescription.split(/\n\s*\n/).map((paragraph) => <p>{paragraph}</p>)}
+        {participant.workClosing && <p class="photographer-profile__work-closing">{participant.workClosing}</p>}
       </section>
     )}
 
-    <section class="photographer-profile__work" aria-labelledby="photographer-work-title">
-      <SectionHeading id="photographer-work-title" eyebrow="Selección" title="Fotografías" description="Espacio para cuatro fotografías seleccionadas." />
-      <PhotoLightbox
-        photos={participant.selectedPhotos}
-        participantName={participant.name}
-        base={base}
-      />
-    </section>
+    {participant.selectedPhotos.length > 0 && (
+      <section class="photographer-profile__work" aria-labelledby="photographer-work-title">
+        <SectionHeading id="photographer-work-title" eyebrow="Selección" title="Fotografías" description="Espacio para fotografías seleccionadas." />
+        <PhotoLightbox
+          photos={participant.selectedPhotos}
+          participantName={participant.name}
+          base={base}
+        />
+      </section>
+    )}
+
+    {isGuest && instagramUrl && (
+      <p class="photographer-profile__instagram-end">
+        <a class="action-link action-link--secondary" href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {participant.instagramHandle} <span aria-hidden="true">↗</span></a>
+      </p>
+    )}
 
     <footer class="photographer-profile__footer">
       <a class="action-link action-link--secondary" href={`${base}enfocosur/2026/#fotografos`}><span aria-hidden="true">←</span> Volver a fotógrafos</a>
