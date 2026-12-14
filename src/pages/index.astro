@@ -62,21 +62,21 @@ const instagramUrl = 'https://www.instagram.com/afc.canete/';
         {resources.length > 0 ? (
           <ul class="home-resource-list">
             {resources.map((resource) => {
+              const toolHref = resource.data.linkPath ? `${base}${resource.data.linkPath}` : undefined;
               const downloadHref = resource.data.downloadPath
                 ? `${base}${resource.data.downloadPath}`
-                : resource.data.linkPath
-                  ? `${base}${resource.data.linkPath}`
-                  : resource.data.downloadUrl;
+                : resource.data.downloadUrl;
               return (
                 <li class="home-resource-list__item">
                   <p class="eyebrow">{resource.data.format ?? 'Recurso'}</p>
                   <h3>{resource.data.title}</h3>
                   <p class="editorial-note">{resource.data.summary}</p>
-                  {downloadHref && (
-                    <a class="action-link action-link--secondary" href={downloadHref} download={resource.data.downloadPath ? true : undefined}>
-                      {resource.data.linkPath ? 'Abrir herramienta' : `Descargar ${resource.data.format?.toUpperCase() ?? 'recurso'}`} <span aria-hidden="true">{resource.data.linkPath ? '↗' : '↓'}</span>
+                  {toolHref && (
+                    <a class="action-link action-link--secondary" href={toolHref}>
+                      Abrir herramienta <span aria-hidden="true">↗</span>
                     </a>
                   )}
+                  {downloadHref && <a class="action-link action-link--secondary" href={downloadHref} download={resource.data.downloadPath ? true : undefined}>Descargar paquete ZIP <span aria-hidden="true">↓</span></a>}
                 </li>
               );
             })}

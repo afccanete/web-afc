@@ -20,12 +20,10 @@ const base = import.meta.env.BASE_URL;
     {resources.length > 0 ? (
       <ul class="resource-archive__list">
         {resources.map((resource) => {
-          const href = resource.data.linkPath
-            ? `${base}${resource.data.linkPath}`
-            : resource.data.downloadPath
-              ? `${base}${resource.data.downloadPath}`
-              : resource.data.downloadUrl;
-          const isTool = Boolean(resource.data.linkPath);
+          const toolHref = resource.data.linkPath ? `${base}${resource.data.linkPath}` : undefined;
+          const downloadHref = resource.data.downloadPath
+            ? `${base}${resource.data.downloadPath}`
+            : resource.data.downloadUrl;
 
           return (
             <li class="resource-archive__item">
@@ -33,14 +31,23 @@ const base = import.meta.env.BASE_URL;
                 <p class="eyebrow">{resource.data.format ?? 'Publicación'}</p>
                 <h2>{resource.data.title}</h2>
                 <p class="resource-archive__summary">{resource.data.summary}</p>
-                {href && (
+                {toolHref && (
                   <a
                     class="action-link action-link--secondary"
-                    href={href}
+                    href={toolHref}
+                  >
+                    Abrir herramienta
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {downloadHref && (
+                  <a
+                    class="action-link action-link--secondary"
+                    href={downloadHref}
                     download={resource.data.downloadPath ? true : undefined}
                   >
-                    {isTool ? 'Abrir herramienta' : 'Descargar recurso'}
-                    <span aria-hidden="true">{isTool ? '↗' : '↓'}</span>
+                    Descargar paquete ZIP
+                    <span aria-hidden="true">↓</span>
                   </a>
                 )}
               </article>

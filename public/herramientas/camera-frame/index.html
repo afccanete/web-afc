@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camera Frame — Editor fotográfico</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Anton&family=Bebas+Neue&family=Bricolage+Grotesque:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap');
+:root{--bg:#eef0f3;--panel:#fff;--ink:#17191d;--muted:#737984;--line:#e4e6ea;--accent:#20242b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-weight:750;letter-spacing:-.6px}.brand span{font-weight:400;color:#7b818b}
+.actions{display:flex;gap:8px;align-items:center}button,.filebtn,select,input[type=text],input[type=number]{font:inherit}
+button,.filebtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:650;cursor:pointer;color:#20242b}
+button.primary{background:#20242b;color:#fff;border-color:#20242b}button:hover,.filebtn:hover{border-color:#9ba1aa}
+main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:250px minmax(340px,1fr) 278px;gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
+.panel h2{font-size:13px;margin:0 0 13px;letter-spacing:-.2px}.section{padding:12px 0;border-top:1px solid var(--line)}.section:first-of-type{border-top:0;padding-top:0}
+label{display:block;font-size:11px;font-weight:650;color:#555c66;margin:9px 0 5px}
+input[type=text],input[type=number],select{width:100%;border:1px solid #dfe2e7;border-radius:8px;padding:9px;font-size:12px;background:white;color:#20242b}
+.range-value{display:inline-flex;align-items:center;justify-content:center;min-width:34px;margin-left:7px;padding:2px 6px;border:1px solid #dfe2e7;border-radius:6px;background:#f7f8fa;color:#303640;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;vertical-align:middle}input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:white;padding:3px}
+input[type=range]{width:100%;accent-color:#242932}
+.small{font-size:10px;color:var(--muted);line-height:1.45}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stage{background:#dfe2e7;border:1px solid #d2d6dc;border-radius:13px;padding:18px;min-height:700px;display:flex;align-items:center;justify-content:center;overflow:auto}
+.paper{background:#fff;box-shadow:0 12px 35px #17202b20;position:relative;display:flex;align-items:stretch;justify-content:center;padding:3.1% 4.2%;width:min(100%,540px);aspect-ratio:210/297;flex:none}
+.paper.landscape{aspect-ratio:297/210;width:min(100%,700px)}
+.photo-card{width:100%;height:100%;display:flex;flex-direction:column;min-height:0}
+.photo-window{position:relative;overflow:hidden;flex:1;background:#e8e8e8;min-height:0}
+.photo-window img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:center;filter:none}
+.placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9298a1;font-size:13px;text-align:center;padding:20px}
+.footer{height:9.5%;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding-top:3px;color:#08090a;overflow:hidden;transform:none!important;box-sizing:border-box}
+.camera{font-size:clamp(8px,1.5vw,13px);font-weight:650;white-space:nowrap;letter-spacing:-.25px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.pro{font-size:.65em;border:1px solid currentColor;border-radius:6px;padding:1px 5px;font-weight:500;vertical-align:middle;letter-spacing:0;position:relative;top:-2px;display:inline-block;line-height:1.05}
+.pro:empty{display:none!important}
+.cf-year-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cf-year-label>label:first-child{margin-bottom:5px}
+.cf-inline-check{display:flex;align-items:center;gap:5px;font-size:10px!important;white-space:nowrap;margin:9px 0 5px!important}
+.cf-inline-check input{margin:0}
+.metadata{text-align:right;font-size:clamp(7px,1.1vw,10px);font-weight:600;white-space:nowrap;letter-spacing:-.15px;min-width:0;max-width:100%;overflow:hidden;line-height:1.2}
+.metadata>div:first-child{font-size:1em;line-height:1.2;overflow:hidden;text-overflow:clip}
+.date{display:block!important;color:#858585;font-size:clamp(7px,0.95vw,9px)!important;font-weight:500;margin-top:2px;line-height:1.15!important;white-space:nowrap}
+.center-tools{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.filter{padding:8px 5px;font-size:10px;text-align:center}
+.filter.active{background:#252a32;color:white;border-color:#252a32}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.hidden{display:none!important}
+@media(max-width:980px){main{grid-template-columns:220px minmax(300px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:15px}.right h2{grid-column:1/-1}}
+@media(max-width:680px){header{padding:0 12px}.actions button{padding:8px;font-size:10px}main{display:flex;flex-direction:column;padding:10px}.panel,.stage{width:100%}.stage{min-height:480px;padding:12px}.paper{width:min(100%,420px)}.right{display:block}.camera{font-size:10px}.metadata{font-size:8px}}
+@media print{body{background:#fff}header,.left,.right,.center-tools{display:none!important}main{display:block;padding:0;margin:0}.stage{display:block;border:0;padding:0;min-height:0;background:white}.paper{box-shadow:none;margin:0 auto;width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;padding:3.1% 4.2%;page-break-after:avoid}}
+</style>
+<style>
+#cfModes{display:flex;gap:8px;padding:12px 22px;background:#eef0f3;border-bottom:1px solid #d8dde3}
+#cfModes button{padding:11px 18px;border:1px solid #cbd1d8;border-radius:8px;background:#fff;font-weight:750;cursor:pointer}
+#cfModes button.on{background:#171b20;color:#fff;border-color:#171b20}
+#cfSingleView[hidden]{display:none!important}
+#cfCollageView[hidden]{display:none!important}
+#cfCollageView{display:block;background:#eef0f3;padding:22px;min-height:80vh}
+.cf-head{display:flex;justify-content:space-between;gap:20px;align-items:center;margin:0 auto 18px;max-width:1500px}
+.cf-kicker{font-size:10px;letter-spacing:.14em;color:#687385;font-weight:800}
+.cf-head h1{font-size:25px;margin:4px 0}.cf-head p{margin:0;color:#667085;font-size:13px}
+.cf-actions{display:flex;gap:8px;flex-wrap:wrap}.cf-actions button{border:0;border-radius:8px;background:#171b20;color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}
+.cf-layout{display:grid;grid-template-columns:minmax(300px,420px) minmax(400px,1fr);gap:20px;align-items:start;max-width:1500px;margin:auto}
+.cf-tools{background:#fff;border:1px solid #d9dfe6;border-radius:12px;padding:17px;box-shadow:0 2px 8px #17202a08}
+.cf-tools h3{font-size:14px;margin:4px 0 10px;padding-bottom:7px;border-bottom:1px solid #edf0f2}
+.cf-tools h3:not(:first-child){margin-top:18px}
+.cf-tools label{font-size:12px;color:#344054;display:block;margin:8px 0}
+.cf-tools select,.cf-tools input[type=number]{width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd2da;border-radius:7px;background:white;margin-top:4px}
+.cf-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cf-explain{font-size:11px;line-height:1.45;padding:10px;background:#fff7e8;border:1px solid #f2dfb8;border-radius:8px;color:#684d1a;margin:12px 0}
+.cf-photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-photo{border:1px solid #e1e5e9;border-radius:8px;padding:9px;min-width:0}
+.cf-photo b{font-size:12px}.cf-photo input[type=file]{display:block;width:100%;font-size:10px;margin:7px 0}
+.cf-photo label{font-size:10px!important;color:#667085!important;margin:6px 0!important}
+.cf-photo input[type=range]{width:100%;display:block}
+.cf-check{display:flex!important;gap:8px;align-items:center;font-size:12px!important;margin:10px 0!important}
+.cf-check input{width:16px;height:16px;margin:0}
+.cf-status{font-size:11px;background:#eef8f1;color:#23633c;padding:9px;border-radius:7px}
+.cf-preview-panel{background:#fff;border:1px solid #d9dfe6;border-radius:12px;padding:16px;min-width:0;max-width:100%;overflow:hidden}
+.cf-preview-title{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:12px}
+.cf-preview-title b{font-size:11px;letter-spacing:.1em}.cf-preview-title span{font-size:10px;color:#667085}
+.cf-paper-holder{background:#dfe3e8;padding:18px;border-radius:9px;display:flex;justify-content:center;align-items:flex-start;width:100%;max-width:100%;min-width:0;overflow:auto;max-height:78vh;overscroll-behavior:contain}
+#cfCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:74vh;flex:0 0 auto;background:white;box-shadow:0 4px 18px #10182826}
+.cf-footnote{font-size:11px;color:#667085;line-height:1.45;margin:10px 0 0}.cf-paper-holder{scrollbar-width:auto;scrollbar-color:#aab2bd #e6e9ed}.cf-paper-holder canvas{max-width:100%;}
+@media(max-width:900px){.cf-layout{grid-template-columns:1fr}.cf-preview-title{display:block}.cf-preview-title span{display:block;margin-top:5px}}
+@media(max-width:560px){#cfCollageView{padding:10px}.cf-head{display:block}.cf-actions{margin-top:12px}.cf-photo-grid{grid-template-columns:1fr}}
+@media print{body.cf-print #cfSingleView,body.cf-print #cfModes,body.cf-print .cf-tools,body.cf-print .cf-head,body.cf-print .cf-preview-title,body.cf-print .cf-footnote{display:none!important}body.cf-print #cfCollageView{display:block!important;padding:0!important;background:white!important}body.cf-print .cf-layout{display:block!important}body.cf-print .cf-preview-panel{border:0;padding:0}body.cf-print .cf-paper-holder{padding:0;background:white}body.cf-print #cfCanvas{width:100%;max-width:none;box-shadow:none}}
+</style>
+
+<style>
+.exif-decision{margin-top:10px;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc}
+.exif-summary{font-size:11px;line-height:1.5;color:#344054;margin-bottom:8px;white-space:pre-line}
+.exif-actions{display:grid;gap:6px}
+.exif-actions button,.clear-template{width:100%;border:1px solid #cbd2da;border-radius:7px;padding:9px;background:#fff;font-size:11px;font-weight:650;cursor:pointer}
+.exif-actions button.primary{background:#20252b;color:white;border-color:#20252b}
+.exif-warning{font-size:10px;line-height:1.35;color:#8a5b12;margin-top:8px}
+.clear-template{margin-top:8px;background:#fff7f7;border-color:#e7b8b8;color:#9b2525}
+</style>
+
+<style id="cf-footer-stability">
+.footer{
+ height:9.5%!important;min-height:48px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:center!important;column-gap:10px!important;padding:0 0 12px!important;
+ box-sizing:border-box!important;overflow:hidden!important;transform:none!important;
+}
+.footer .camera{
+ display:grid!important;grid-template-rows:minmax(15px,auto) minmax(12px,auto)!important;
+ align-content:center!important;align-items:center!important;justify-items:start!important;
+ min-width:0!important;max-width:100%!important;overflow:hidden!important;
+ white-space:normal!important;line-height:1.15!important;
+}
+.footer .camera-main{
+ display:block!important;min-height:15px!important;max-width:100%!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+ font-size:inherit!important;line-height:1.15!important;
+}
+.footer .association{
+ display:block!important;min-height:12px!important;max-width:100%!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+ font-size:clamp(7px,.78vw,9px)!important;line-height:1.15!important;
+ font-weight:500!important;letter-spacing:0!important;margin:2px 0 0!important;
+}
+.footer .metadata{
+ display:grid!important;grid-template-rows:minmax(15px,auto) minmax(12px,auto)!important;
+ align-content:center!important;justify-items:end!important;align-items:center!important;
+ min-width:0!important;max-width:100%!important;overflow:hidden!important;
+ text-align:right!important;line-height:1.15!important;
+}
+.footer .metadata>div:first-child{
+ display:block!important;min-height:15px!important;max-width:100%!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;
+ font-size:inherit!important;line-height:1.15!important;
+}
+.footer .metadata .date{
+ display:block!important;min-height:12px!important;max-width:100%!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+ margin:2px 0 0!important;font-size:clamp(7px,.78vw,9px)!important;
+ line-height:1.15!important;font-weight:500!important;color:#858585!important;
+}
+</style>
+
+<style id="cf-collage8-styles">
+.cf-master-guides{background:#edf5ff;border:1px solid #c8dcf4;border-radius:7px;padding:8px}
+#cfCollage8View[hidden]{display:none!important}
+#cfCollage8View{display:block;background:#eef0f3;padding:22px;min-height:80vh}
+#cfCollage8View .cf-photo-grid{grid-template-columns:1fr 1fr}
+#cfModes button{white-space:nowrap}
+@media(max-width:560px){#cfCollage8View{padding:10px}#cfCollage8View .cf-photo-grid{grid-template-columns:1fr}}
+@media print{
+ body.cf-print8 #cfSingleView,body.cf-print8 #cfModes,body.cf-print8 #cfCollageView,body.cf-print8 .cf-tools,body.cf-print8 .cf-head,body.cf-print8 .cf-preview-title,body.cf-print8 .cf-footnote{display:none!important}
+ body.cf-print8 #cfCollage8View{display:block!important;padding:0!important;background:white!important}
+ body.cf-print8 #cfCollage8View .cf-layout{display:block!important}
+ body.cf-print8 #cfCollage8View .cf-preview-panel{border:0;padding:0}
+ body.cf-print8 #cfCollage8View .cf-paper-holder{padding:0;background:white}
+ body.cf-print8 #cf8Canvas{width:100%;height:auto;max-width:none;max-height:none;box-shadow:none}
+}
+</style>
+
+<style id="cf-simple-frame-styles">
+#cfSimpleView[hidden]{display:none!important}
+#cfSimpleView{background:#eef0f3;padding:18px 14px 28px;min-height:80vh;width:100%;box-sizing:border-box}
+#cfSimpleView .cf-simple-heading{max-width:none;margin:0 0 16px;padding:0 10px}
+.cf-simple-layout{display:grid;grid-template-columns:minmax(235px,275px) minmax(500px,1fr) minmax(260px,310px);gap:16px;width:100%;max-width:1800px;margin:0 auto;align-items:start}
+.cf-simple-controls,.cf-simple-preview{background:#fff;border:1px solid #d9dfe6;border-radius:12px;padding:15px;min-width:0;box-shadow:0 2px 8px #17202a08}
+.cf-simple-left{justify-self:stretch}
+.cf-simple-right{justify-self:stretch}
+.cf-simple-preview{min-height:78vh}
+.cf-simple-canvas-holder{max-height:82vh!important;min-height:70vh}
+.cf-simple-controls h3{padding-bottom:7px;border-bottom:1px solid #edf0f2;margin-top:14px}
+.cf-simple-controls h3:first-child{margin-top:2px}
+.cf-simple-right .cf-export-settings{padding:10px;background:#f8fafc;border:1px solid #e5e9ef;border-radius:8px}
+.cf-simple-controls h3{font-size:14px;margin:4px 0 10px}
+.cf-simple-controls label{display:block;font-size:12px;color:#344054;margin:9px 0}
+.cf-simple-controls input[type=text],.cf-simple-controls input[type=file]{width:100%;font-size:12px;margin-top:5px}
+.cf-simple-controls input[type=text]{padding:9px;border:1px solid #cbd2da;border-radius:7px}
+.cf-simple-controls input[type=checkbox]{margin-right:7px}
+.cf-simple-canvas-holder{background:#e3e6ea;border-radius:9px;padding:16px;display:flex;justify-content:center;align-items:flex-start;max-height:78vh;overflow:auto;min-width:0}.cf-simple-canvas-holder canvas{transform-origin:top center;flex:0 0 auto}
+#cfSimpleCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:74vh;background:white;box-shadow:0 4px 18px #10182826;outline:2px solid transparent}#cfSimpleCanvas:focus{outline:2px solid #2675c9;outline-offset:3px}
+.cf-simple-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cf-simple-actions button{background:#171b20;color:#fff;border:0}
+@media(max-width:1180px){.cf-simple-layout{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}.cf-simple-right{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}.cf-simple-right h3{grid-column:1 / -1}.cf-simple-right .cf-export-settings,.cf-simple-right>p{grid-column:1 / -1}}\n@media(max-width:760px){#cfSimpleView{padding:10px}.cf-simple-layout{grid-template-columns:1fr}.cf-simple-right{grid-column:auto;display:block}.cf-simple-preview{grid-row:1}.cf-simple-canvas-holder{min-height:45vh;max-height:65vh!important}}
+@media(max-width:560px){#cfSimpleView{padding:10px}}
+@media print{
+ body.cf-print-simple #cfSingleView,body.cf-print-simple #cfModes,body.cf-print-simple #cfCollageView,body.cf-print-simple #cfCollage8View,body.cf-print-simple #cfSimpleControls,body.cf-print-simple .cf-simple-heading{display:none!important}
+ body.cf-print-simple #cfSimpleView{display:block!important;padding:0!important;background:white!important}
+ body.cf-print-simple .cf-simple-layout{display:block!important}
+ body.cf-print-simple .cf-simple-preview{border:0;padding:0}
+ body.cf-print-simple .cf-simple-canvas-holder{padding:0;background:white}
+ body.cf-print-simple #cfSimpleCanvas{width:100%;height:auto;max-width:none;max-height:none;box-shadow:none}
+}
+</style>
+
+<style id="cf-unified-output-panels">
+header .brand span{color:#78818c}
+header{justify-content:flex-start!important}
+.cf-output-panel{min-width:220px}
+.cf-layout{grid-template-columns:minmax(260px,330px) minmax(380px,1fr) minmax(220px,270px)!important;max-width:1800px!important;width:calc(100% - 28px)!important}
+.cf-output-panel select{width:100%;padding:8px;border:1px solid #cbd2da;border-radius:7px;background:white}
+.cf-output-panel label{display:block;font-size:12px;margin:10px 0 5px}
+.cf-output-panel input[type=range]{width:100%}
+.cf-output-panel button{padding:10px;border-radius:8px;cursor:pointer}
+.cf-simple-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cf-simple-filter-grid .filter{padding:8px 5px;border:1px solid #d9dfe6;border-radius:7px;background:#fff;color:#303640;font-size:11px}
+.cf-simple-filter-grid .filter.active{background:#20252b;color:#fff;border-color:#20252b}
+#cfSimpleCanvas{max-height:82vh!important;max-width:100%;width:auto;height:auto}
+.cf-simple-canvas-holder{max-height:86vh!important;min-height:78vh!important;align-items:center!important}
+.cf-simple-preview{min-height:82vh}
+@media(max-width:1150px){.cf-layout{grid-template-columns:minmax(240px,320px) minmax(0,1fr)!important}.cf-output-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.cf-output-panel h3{grid-column:1/-1}}
+@media(max-width:760px){.cf-layout{grid-template-columns:1fr!important}.cf-output-panel{grid-column:auto;display:block}.cf-simple-canvas-holder{min-height:48vh!important;max-height:66vh!important}}
+</style>
+<style id="cf-all-section-zoom">
+.cf-zoom-controls{display:flex;gap:7px;align-items:center}
+.cf-zoom-controls button{min-width:38px;padding:9px 12px;border:0;border-radius:9px;background:#171b20;color:#fff;font-weight:750}
+.stage{overflow:auto!important;overscroll-behavior:contain}
+#paper{transform-origin:center center;transition:transform .12s ease}
+.cf-paper-holder{overflow:auto!important;align-items:flex-start!important}
+#cfCanvas,#cf8Canvas{transform-origin:top center;transition:transform .12s ease}
+@media(max-width:680px){.cf-zoom-controls button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header><div class="brand">CAMERA FRAME <span> / Editor fotográfico de la Asociación de Fotógrafos de Cañete</span></div><div hidden><button id="shareBtn"></button><button id="downloadBtn"></button></div></header>
+<nav id="cfModes"><button id="cfSingle" class="on">MARCO PARA IMPRESIÓN</button><button id="cfSimpleFrame">MARCO INSTAGRAM</button><button id="cfCollage">COLLAGE 4 FOTOS</button><button id="cfCollage8">COLLAGE 8 FOTOS</button></nav><main id="cfSingleView">
+ <aside class="panel left">
+  <h2>Marco para impresión</h2>
+  <div class="section">
+   <label for="upload">Cargar o reemplazar imagen</label>
+   <input id="upload" type="file" accept="image/*" style="font-size:11px;width:100%">\n    <div id="metadataStatus" class="small" style="margin-top:6px">Los metadatos se completarán al cargar una fotografía compatible.</div>
+    <div id="exifDecision" class="exif-decision" hidden>
+      <div id="exifSummary" class="exif-summary"></div>
+      <div class="exif-actions">
+        <button type="button" id="acceptExif" class="primary">Aceptar metadatos detectados</button>
+        <button type="button" id="estimateExif">Completar datos faltantes con estimaciones</button>
+        <button type="button" id="ignoreExif">Mantener mis datos actuales</button>
+      </div>
+      <div class="exif-warning">Los valores estimados se identificarán como «est.»; no son datos EXIF originales.</div>
+    </div>
+    <button type="button" id="clearTemplate" class="clear-template">Limpiar plantilla</button>
+   <div class="small">JPG, PNG o WebP. La imagen se procesa localmente en tu dispositivo.</div>
+   <label>Encuadre / zoom</label><input id="zoom" type="range" min="1" max="2.5" step=".01" value="1">
+   <label>Posición horizontal</label><input id="posX" type="range" min="0" max="100" value="50">
+   <label>Posición vertical</label><input id="posY" type="range" min="0" max="100" value="50">
+   <button id="resetImage" style="width:100%;margin-top:8px">Restablecer encuadre</button>
+  </div>
+  <div class="section">
+   <h2>Filtros fotográficos</h2>
+   <div class="filter-grid" id="filters">
+    <button class="filter active" data-filter="none">Original</button>
+    <button class="filter" data-filter="clarendon">Clarendon</button>
+    <button class="filter" data-filter="vivid">Vivid</button>
+    <button class="filter" data-filter="portrait">Retrato</button>
+    <button class="filter" data-filter="warm">Cálido</button>
+    <button class="filter" data-filter="cool">Frío</button>
+    <button class="filter" data-filter="film">Film</button>
+    <button class="filter" data-filter="mono">B&N</button>
+    <button class="filter" data-filter="fade">Fade</button>
+    <button class="filter" data-filter="drama">Drama</button>
+   </div>
+   <div class="small" style="margin-top:7px">Filtros automáticos con ajustes de color, contraste y saturación.</div>
+  </div>
+ </aside>
+
+ <section>
+  <div class="center-tools">
+   <div class="small">VISTA PREVIA · MARCO FOTOGRÁFICO</div>
+   <div class="cf-zoom-controls"><button type="button" id="printZoomOut">−</button><button type="button" id="printZoomIn">+</button><button type="button" id="printZoomReset">Ajustar</button></div>
+   <div class="row" style="max-width:220px">
+    <select id="paperSize" aria-label="Tamaño de papel"><option value="ig34">Instagram vertical 3:4 · 1080 × 1440</option><option value="ig45">Instagram vertical 4:5 · 1080 × 1350</option><option value="ig191">Instagram horizontal 1,91:1 · 1080 × 566</option><option value="ig11">Instagram cuadrado 1:1 · 1080 × 1080</option>
+     <option value="10x15" selected>10 × 15 cm · 4R</option><option value="A4">A4 · 21 × 29,7 cm</option><option value="letter">Carta · 21,59 × 27,94 cm</option><option value="legal">Oficio · 21,59 × 33 cm</option>
+     <option value="10x15">10 × 15 cm · 4R</option><option value="13x18">13 × 18 cm · 5R</option><option value="15x20">15 × 20 cm · 6R</option><option value="20x25">20 × 25 cm · 8R</option><option value="20x30">20 × 30 cm</option>
+    </select>
+    <select id="orientation" aria-label="Orientación"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select>
+   </div>
+  </div>
+  <div class="stage">
+   <div class="paper" id="paper">
+    <div class="photo-card">
+     <div class="photo-window" id="photoWindow">
+      <img id="photo" alt="Vista previa de fotografía" class="hidden">
+      <div class="placeholder" id="placeholder">Carga una fotografía para comenzar</div>
+     </div>
+     <div class="footer">
+      <div class="camera"><div class="camera-main"><span id="brandText"></span> <span class="pro" id="modelText"></span></div><div class="association" id="associationPreview">Asociación de Fotógrafos de Cañete</div></div>
+      <div class="metadata"><div><span id="focalText">46mm</span> &nbsp;|&nbsp; <span id="apertureText">f/1.65</span> &nbsp;|&nbsp; <span id="shutterText">1/1611s</span> &nbsp;|&nbsp; <span id="isoText">ISO50</span></div><div class="date" id="datePreview"></div></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <aside class="panel right">
+  <div>
+   <h2>Texto del marco</h2>
+   <div class="section">
+    <label>Título de la fotografía</label><input id="brandInput" type="text" value="" placeholder="Incorpora tu texto aquí">
+    <div class="cf-year-label"><label for="modelInput">Año / texto secundario</label><label class="cf-inline-check"><input id="showModelBadge" type="checkbox" checked> Mostrar recuadro</label></div>
+    <input id="modelInput" type="text" value="" placeholder="Ej.: 2026">
+    <label>Texto institucional / firma</label><input id="associationInput" type="text" value="Asociación de Fotógrafos de Cañete">
+    <div class="grid2">
+     <div><label>Distancia focal</label><input id="focalInput" value="46mm"></div>
+     <div><label>Apertura</label><input id="apertureInput" value="f/1.65"></div>
+     <div><label>Velocidad</label><input id="shutterInput" value="1/1611s"></div>
+     <div><label>ISO</label><input id="isoInput" value="ISO50"></div>
+    </div>
+    <label>Autor</label><input id="dateInput" value="" placeholder="Nombre del autor o fotógrafo">
+   </div>
+   <div class="section">
+    <h2>Tipografía</h2>
+    <label>Fuente</label>
+    <select id="fontSelect">
+     <option>MiSans</option><option>Inter</option><option>DM Sans</option><option>Manrope</option><option>Plus Jakarta Sans</option><option>Figtree</option><option>Outfit</option><option>Poppins</option><option>Montserrat</option><option>Sora</option><option>Urbanist</option><option>Space Grotesk</option><option>Bricolage Grotesque</option><option>Syne</option><option>Archivo</option><option>Oswald</option><option>Bebas Neue</option><option>Anton</option><option>IBM Plex Sans</option><option>Work Sans</option><option>Rubik</option>
+    </select>
+    <div class="grid2"><div><label>Color</label><input id="textColor" type="color" value="#08090a"></div><div><label>Grosor</label><select id="fontWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="600" selected>Semibold</option><option value="700">Bold</option></select></div></div>
+    <label>Tamaño del texto</label><input id="fontScale" type="range" min="90" max="220" value="145">
+   </div>
+  </div>
+  <div>
+   <h2>Exportar</h2>
+   <div class="section">
+    <label>Formato de descarga</label><select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG · sin pérdida</option><option value="image/webp">WebP · optimizado</option></select>
+    <label>Calidad JPEG / WebP</label><input id="quality" type="range" min="1" max="100" step="1" value="96">
+    <div class="small">Para PDF, utiliza «Imprimir / PDF» y selecciona «Guardar como PDF» en el diálogo de impresión.</div>
+    <button id="exportBtn" class="primary" style="width:100%;margin-top:12px">Descargar imagen</button>
+    <button id="shareBtn2" style="width:100%;margin-top:7px">Compartir archivo</button>
+    <button id="printBtn" style="width:100%;margin-top:7px">Imprimir / PDF</button>
+   </div>
+   <div class="small">La impresión respeta el tamaño de papel seleccionado. Revisa también la configuración de escala de tu impresora.</div>
+  </div>
+ </aside>
+</main>
+<div id="cf-compat-controls" hidden aria-hidden="true">
+ <button id="cfJpg" type="button"></button><button id="cfPng" type="button"></button><button id="cfPrint" type="button"></button>
+ <button id="cf8Jpg" type="button"></button><button id="cf8Png" type="button"></button><button id="cf8Print" type="button"></button>
+ <button id="cfSimpleJpg" type="button"></button><button id="cfSimplePrint" type="button"></button>
+ <input id="singleMarginEnable" type="checkbox"><div id="singleMarginBox"></div>
+ <input id="singleMargin" type="range" min="2" max="12" value="4.2">
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let image=new Image(), imageLoaded=false, objectUrl=null, filterName='none';
+const filters={
+ none:'none',clarendon:'contrast(1.18) saturate(1.28) brightness(1.04)',
+ vivid:'saturate(1.55) contrast(1.12)',portrait:'brightness(1.06) saturate(.88) contrast(.96)',
+ warm:'sepia(.18) saturate(1.22) hue-rotate(-8deg) contrast(1.04)',
+ cool:'saturate(.92) hue-rotate(9deg) contrast(1.08)',
+ film:'contrast(1.08) saturate(.78) sepia(.12)',mono:'grayscale(1) contrast(1.12)',
+ fade:'contrast(.86) brightness(1.08) saturate(.72)',drama:'contrast(1.35) saturate(1.12) brightness(.96)'
+};
+function updateImage(){
+ if(!imageLoaded)return;
+ const z=+$('zoom').value;
+ $('photo').style.transform=`scale(${z})`;
+ $('photo').style.objectPosition=`${$('posX').value}% ${$('posY').value}%`;
+ $('photo').style.filter=filters[filterName];
+}
+let pendingExif=null;
+function formatShutter(v){
+ const t=Number(v);if(!Number.isFinite(t)||t<=0)return '';
+ return t>=1?`${Number(t.toFixed(2))}s`:`1/${Math.round(1/t)}s`;
+}
+function extractExif(d){
+ const first=v=>Array.isArray(v)?v[0]:v;
+ const out={};
+ if(d.FocalLength!=null)out.focalInput=`${Number(d.FocalLength).toFixed(1).replace(/\.0$/,'')}mm`;
+ if(d.FNumber!=null)out.apertureInput=`f/${Number(d.FNumber).toFixed(2).replace(/0$/,'').replace(/\.$/,'')}`;
+ if(d.ExposureTime!=null)out.shutterInput=formatShutter(d.ExposureTime);
+ if(d.ISO!=null)out.isoInput=`ISO${first(d.ISO)}`;
+ const author=d.Artist||d.Creator||d.Byline||d.OwnerName||d.Copyright;
+ if(author)out.dateInput=String(author).trim();
+ return out;
+}
+function previewExifFields(){
+ const fields={brandInput:'brandText',modelInput:'modelText',associationInput:'associationPreview',focalInput:'focalText',apertureInput:'apertureText',shutterInput:'shutterText',isoInput:'isoText',dateInput:'datePreview'};
+function updateModelBadge(){
+ const badge=$('modelText'),enabled=$('showModelBadge').checked&&$('modelInput').value.trim().length>0;
+ badge.textContent=enabled?$('modelInput').value.trim():'';
+ badge.style.display=enabled?'inline-block':'none';
+}
+$('showModelBadge').addEventListener('change',updateModelBadge);
+$('modelInput').addEventListener('input',updateModelBadge);
+updateModelBadge();
+ Object.entries(fields).forEach(([a,b])=>$(b).textContent=$(a).value);
+ if(typeof applyType==='function')applyType();
+}
+function applyExifValues(values,estimated=false){
+ Object.entries(values).forEach(([id,value])=>{if(value!==undefined&&value!==null&&value!=='')$(id).value=estimated?`${value} est.`:value;});
+ previewExifFields();
+}
+async function readPhotoMetadata(file){
+ const status=$('metadataStatus'),decision=$('exifDecision');
+ decision.hidden=true;pendingExif=null;
+ try{
+  if(!window.exifr)throw new Error('Lector EXIF no disponible');
+  const data=await exifr.parse(file,{tiff:true,exif:true,iptc:true,xmp:true,gps:false});
+  const values=data?extractExif(data):{};
+  pendingExif={values,data:data||{}};
+  if(Object.keys(values).length){
+   const lines=Object.entries(values).map(([k,v])=>`${({brandInput:'Cámara',modelInput:'Modelo',focalInput:'Focal',apertureInput:'Apertura',shutterInput:'Velocidad',isoInput:'ISO',dateInput:'Autor'})[k]}: ${v}`);
+   $('exifSummary').textContent='Se encontraron estos datos en la fotografía:\\n'+lines.join('\\n');
+   status.textContent='Metadatos encontrados. Decide si deseas incorporarlos.';
+  }else{
+   $('exifSummary').textContent='La fotografía no contiene datos EXIF útiles para completar el marco. Puedes mantener tus datos o completar los campos técnicos con valores estimados.';
+   status.textContent='No se encontraron metadatos EXIF utilizables.';
+  }
+  decision.hidden=false;
+ }catch(err){
+  pendingExif={values:{},data:{}};
+  $('exifSummary').textContent='No fue posible leer los metadatos de esta imagen. Puedes mantener tus datos o utilizar valores estimados.';
+  status.textContent='Lector EXIF no disponible o archivo sin metadatos.';
+  decision.hidden=false;
+ }
+}
+$('acceptExif').onclick=()=>{
+ if(!pendingExif)return;
+ applyExifValues(pendingExif.values,false);
+ $('metadataStatus').textContent='Metadatos EXIF aplicados. Los campos siguen siendo editables.';
+ $('exifDecision').hidden=true;
+};
+$('ignoreExif').onclick=()=>{
+ $('metadataStatus').textContent='Se conservaron los datos que ya estaban en la plantilla.';
+ $('exifDecision').hidden=true;
+};
+$('estimateExif').onclick=()=>{
+ const current=pendingExif?.values||{};
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const estimates={};
+ if(!current.focalInput)estimates.focalInput=pick(['24mm','26mm','28mm','35mm','46mm','50mm']);
+ if(!current.apertureInput)estimates.apertureInput=pick(['f/1.8','f/1.9','f/2.0','f/2.2','f/2.4','f/2.8']);
+ if(!current.shutterInput)estimates.shutterInput=pick(['1/125s','1/250s','1/500s','1/800s','1/1000s','1/1600s']);
+ if(!current.isoInput)estimates.isoInput=pick(['ISO100','ISO200','ISO400','ISO640','ISO800']);
+ // Los datos EXIF detectados permanecen sin cambios; solo los faltantes se marcan como estimados.
+ applyExifValues(current,false);
+ applyExifValues(Object.fromEntries(Object.entries(estimates).map(([k,v])=>[k,`${v} est.`])),false);
+ $('metadataStatus').textContent='Se aplicaron datos EXIF disponibles y valores estimados para los campos faltantes. Los valores estimados llevan «est.».';
+ $('exifDecision').hidden=true;
+};
+$('upload').addEventListener('change',e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(objectUrl)URL.revokeObjectURL(objectUrl);
+ objectUrl=URL.createObjectURL(file);image=new Image();image.decoding='async';image.src=objectUrl;
+ image.onload=()=>{$('photo').src=objectUrl;$('photo').classList.remove('hidden');$('placeholder').classList.add('hidden');imageLoaded=true;updateImage();readPhotoMetadata(file)};
+});
+['zoom','posX','posY'].forEach(id=>$(id).addEventListener('input',updateImage));
+$('resetImage').onclick=()=>{$('zoom').value=1;$('posX').value=50;$('posY').value=50;updateImage()};
+$('clearTemplate').onclick=()=>{
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ image=new Image();image.decoding='async';imageLoaded=false;filterName='none';
+ $('upload').value='';$('photo').removeAttribute('src');$('photo').classList.add('hidden');$('placeholder').classList.remove('hidden');
+ $('brandInput').value='';$('modelInput').value='';$('showModelBadge').checked=true;updateModelBadge();$('associationInput').value='Asociación de Fotógrafos de Cañete';
+ $('focalInput').value='';$('apertureInput').value='';$('shutterInput').value='';$('isoInput').value='';$('dateInput').value='';
+ $('zoom').value=1;$('posX').value=50;$('posY').value=50;
+ document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter==='none'));
+ $('metadataStatus').textContent='Plantilla limpia. Carga una nueva fotografía para comenzar.';
+ $('exifDecision').hidden=true;pendingExif=null;
+ previewExifFields();updateImage();
+};
+
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterName=b.dataset.filter;updateImage();
+});
+const fields={brandInput:'brandText',modelInput:'modelText',associationInput:'associationPreview',focalInput:'focalText',apertureInput:'apertureText',shutterInput:'shutterText',isoInput:'isoText',dateInput:'datePreview'};
+Object.entries(fields).forEach(([a,b])=>$(a).addEventListener('input',()=>$(b).textContent=$(a).value));
+$('fontSelect').onchange=applyType;$('fontWeight').onchange=applyType;$('textColor').oninput=applyType;$('fontScale').oninput=applyType;
+function applyType(){
+ const font=$('fontSelect').value==='MiSans'?'Arial':$('fontSelect').value;
+ const weight=$('fontWeight').value;const scale=+$('fontScale').value/100;
+ const footer=document.querySelector('.footer');
+ footer.style.fontFamily=`"${font}",Arial,sans-serif`;
+ footer.style.fontWeight=weight;
+ footer.style.color=$('textColor').value;
+ footer.style.transform='none';
+ footer.querySelector('.camera').style.fontSize=`${Math.max(8, 12*scale)}px`;
+ footer.querySelector('.metadata').style.fontSize=`${Math.max(7, 9*scale)}px`;
+ footer.querySelector('.date').style.fontSize=`${Math.max(7, 8*scale)}px`;
+}
+const sizes={A4:[210,297],letter:[215.9,279.4],legal:[215.9,330],'10x15':[100,150],'13x18':[130,180],'15x20':[150,200],'20x25':[200,250],'20x30':[200,300],ig34:[1080,1440],ig45:[1080,1350],ig191:[1080,566],ig11:[1080,1080]};
+function setPaper(){
+ let [w,h]=sizes[$('paperSize').value];if($('orientation').value==='landscape' && !$('paperSize').value.startsWith('ig'))[w,h]=[h,w];
+ $('paper').classList.toggle('landscape',w>h);
+ $('paper').style.aspectRatio=`${w}/${h}`;
+ $('paper').style.width=w>h?'min(100%,700px)':'min(100%,540px)';
+}
+$('paperSize').onchange=setPaper;$('orientation').onchange=setPaper;
+function drawCanvas(){
+ const [pw,ph]=sizes[$('paperSize').value];let w=pw,h=ph;
+ const isIG=$('paperSize').value.startsWith('ig');
+ if($('orientation').value==='landscape' && !isIG)[w,h]=[h,w];
+ const dpi=300, scale=isIG?1:dpi/25.4, canvas=document.createElement('canvas');
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+ const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);
+ const marginFactor=$('singleMarginEnable').checked?(+$('singleMargin').value/100): (isIG?.035:.042);
+ const padX=w*marginFactor*scale, padY=h*marginFactor*scale, footerH=h*(isIG?.12:.145)*scale;
+ const x=padX, y=padY, cw=canvas.width-padX*2;
+ const ch=canvas.height-padY*2-footerH;
+ if(imageLoaded){
+  const iw=image.naturalWidth,ih=image.naturalHeight;
+  const cover=Math.max(cw/iw,ch/ih),zoom=+$('zoom').value;
+  const dw=iw*cover*zoom,dh=ih*cover*zoom;
+  const px=($('posX').value/100)*(dw-cw),py=($('posY').value/100)*(dh-ch);
+  c.save();c.beginPath();c.rect(x,y,cw,ch);c.clip();
+  c.filter=filters[filterName];c.drawImage(image,x-px,y-py,dw,dh);c.restore();
+ }
+ c.filter='none';
+ const font=$('fontSelect').value==='MiSans'?'Arial':$('fontSelect').value;
+ const weight=$('fontWeight').value,userScale=+$('fontScale').value/100,color=$('textColor').value;
+ const footerTop=y+ch,leftText=$('brandInput').value,subText=($('showModelBadge').checked?$('modelInput').value.trim():''),association=$('associationInput').value;
+ const meta=[$('focalInput').value,$('apertureInput').value,$('shutterInput').value,$('isoInput').value].filter(Boolean).join('  |  ');
+ const author=$('dateInput').value,leftMax=cw*.43,rightMax=cw*.55;
+ const baseSize=Math.max(25,Math.min(footerH*.36,h*.024))*userScale;
+ function fittedSize(text,maxWidth,startSize,styleWeight=weight){
+  let size=startSize;
+  while(size>7){c.font=`${styleWeight} ${size}px "${font}", Arial, sans-serif`;if(c.measureText(text).width<=maxWidth)break;size-=.5;}
+  return Math.max(7,size);
+ }
+ c.fillStyle=color;c.textBaseline='alphabetic';c.textAlign='left';
+ const brandSize=fittedSize(leftText,leftMax,baseSize,weight);
+ c.font=`${weight} ${brandSize}px "${font}", Arial, sans-serif`;
+ const leftY=footerTop+footerH*.34;
+ c.fillText(leftText,x,leftY,leftMax);
+ if(subText){
+  const brandWidth=Math.min(c.measureText(leftText).width,leftMax);
+  const subSize=fittedSize(subText,Math.max(10,leftMax-brandWidth-8),brandSize*.64,'500');
+  c.font=`500 ${subSize}px "${font}", Arial, sans-serif`;
+  const subWidth=c.measureText(subText).width,boxX=Math.min(x+brandWidth+5,x+leftMax-subWidth-12);
+  if(boxX+subWidth+10<=x+leftMax){
+   // Recuadro del año con esquinas redondeadas, igual al diseño de la vista previa.
+   const boxY=leftY-subSize*.88,boxW=subWidth+10,boxH=subSize*1.12;
+   const radius=Math.min(5*scale,boxH/2);
+   c.strokeStyle=color;
+   c.lineWidth=Math.max(1,scale*.08);
+   c.beginPath();
+   if(typeof c.roundRect==='function'){
+    c.roundRect(boxX,boxY,boxW,boxH,radius);
+   }else{
+    c.moveTo(boxX+radius,boxY);
+    c.lineTo(boxX+boxW-radius,boxY);c.quadraticCurveTo(boxX+boxW,boxY,boxX+boxW,boxY+radius);
+    c.lineTo(boxX+boxW,boxY+boxH-radius);c.quadraticCurveTo(boxX+boxW,boxY+boxH,boxX+boxW-radius,boxY+boxH);
+    c.lineTo(boxX+radius,boxY+boxH);c.quadraticCurveTo(boxX,boxY+boxH,boxX,boxY+boxH-radius);
+    c.lineTo(boxX,boxY+radius);c.quadraticCurveTo(boxX,boxY,boxX+radius,boxY);
+   }
+   c.stroke();
+   c.fillStyle=color;
+   c.textBaseline='middle';
+   c.fillText(subText,boxX+5,boxY+boxH/2,leftMax);
+   c.textBaseline='alphabetic';
+  }
+ }
+ if(association){
+  const associationSize=fittedSize(association,leftMax,Math.max(16,baseSize*.82),'500');
+  c.font=`500 ${associationSize}px "${font}", Arial, sans-serif`;
+  c.fillStyle=color;c.textAlign='left';
+  c.fillText(association,x,footerTop+footerH*.70,leftMax);
+ }
+ const rightX=x+cw,metaSize=fittedSize(meta,rightMax,baseSize*1.05,weight);
+ c.fillStyle=color;c.textAlign='right';c.font=`${weight} ${metaSize}px "${font}", Arial, sans-serif`;
+ c.fillText(meta,rightX,footerTop+footerH*.34,rightMax);
+ c.fillStyle='#858585';c.font=`500 ${Math.max(14,metaSize*.9)}px "${font}", Arial, sans-serif`;
+ c.fillText(author,rightX,footerTop+footerH*.70,rightMax);
+ return canvas;
+}
+function download(){
+ const canvas=drawCanvas(),type=$('format').value,ext=type==='image/png'?'png':'jpg';
+ canvas.toBlob(blob=>{if(!blob){alert('No se pudo exportar en ese formato.');return;}const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=`camera-frame.${type==='image/png'?'png':type==='image/webp'?'webp':'jpg'}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)},type,type==='image/png'?undefined:+$('quality').value/100);
+}
+$('downloadBtn').onclick=download;$('exportBtn').onclick=download;
+$('printBtn').onclick=()=>window.print();
+async function share(){
+ const canvas=drawCanvas();canvas.toBlob(async blob=>{
+  const file=new File([blob],'camera-frame.png',{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'Fotografía editada'})}catch(e){}
+  }else{const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='camera-frame.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);alert('Tu navegador no permite compartir el archivo directamente. Se descargó la imagen para que puedas adjuntarla en WhatsApp.')}
+ },'image/png');
+}
+$('shareBtn').onclick=share;$('shareBtn2').onclick=share;
+setPaper();applyType();
+ $('singleMarginEnable').addEventListener('change',()=>{$('singleMarginBox').hidden=!$('singleMarginEnable').checked;});
+ $('singleMargin').addEventListener('input',()=>{ $('paper').style.padding=`${$('singleMargin').value}%`; });
+</script>
+
+<section id="cfCollageView" hidden>
+ <div class="cf-head">
+  <div><div class="cf-kicker">CAMERA FRAME / IMPRESIÓN MÚLTIPLE</div><h1>Collage de 4 fotografías</h1>
+  <p>Cuatro espacios fotográficos en cuadrícula 2 × 2. Puedes cambiar la orientación de la hoja.</p></div>
+  <div class="cf-actions cf-zoom-controls"><button type="button" id="collage4ZoomOut">−</button><button type="button" id="collage4ZoomIn">+</button><button type="button" id="collage4ZoomReset">Ajustar</button></div>
+ </div>
+ <div class="cf-layout">
+  <aside class="cf-tools">
+   <button type="button" id="cfClearTemplate" class="clear-template">Limpiar plantilla</button>
+   <div class="cf-export-settings" id="cfExportSettings" hidden><label>Formato de salida <select id="cfFormat"><option value="image/png">PNG · sin pérdida</option><option value="image/jpeg" selected>JPEG · fotografía</option><option value="image/webp">WebP · optimizado</option></select></label><label>Calidad JPEG <input id="cfQuality" type="range" min="1" max="100" value="96"></label><div class="small">PNG conserva los datos sin compresión con pérdida; la calidad ajustable se aplica a JPEG y WebP.</div></div><h3>Formato de hoja</h3>
+   <div class="cf-two"><label>Papel <select id="cfPaper"><option value="ig34">Instagram vertical 3:4 · 1080 × 1440</option><option value="ig45">Instagram vertical 4:5 · 1080 × 1350</option><option value="ig191">Instagram horizontal 1,91:1 · 1080 × 566</option><option value="ig11">Instagram cuadrado 1:1 · 1080 × 1080</option><option value="letter">Carta · 21,59 × 27,94 cm</option><option value="legal">Oficio · 21,59 × 35,56 cm</option></select></label><label>Orientación <select id="cfOrientation"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label></div>
+   <label class="cf-check"><input id="cfMarginEnable" type="checkbox"> Ajustar márgenes del collage</label><div id="cfMarginAdjust" hidden><label>Ampliar / reducir márgenes<input id="cfMarginRange" type="range" min="0" max="160" value="24"></label></div><div class="cf-two"><label>Margen exterior (mm)<input id="cfMargin" type="number" min="0" max="25" value="5" step=".5"></label><label>Separación (mm)<input id="cfGap" type="number" min="0" max="20" value="2" step=".5"></label></div>
+   <div class="cf-explain" id="cfFitNotice">Cada espacio conserva proporción 2:3. En carta las fotografías serán ligeramente menores que 10 × 15 cm.</div>
+   <h3>Fotografías y encuadre</h3><div id="cfPhotoInputs" class="cf-photo-grid"></div>
+   <h3>Guías de composición</h3>
+   <label class="cf-check cf-master-guides"><input id="cfShowGuides" type="checkbox" checked> Mostrar / ocultar todas las líneas</label>
+   <label class="cf-check"><input id="cfCut" type="checkbox" checked> Guías de corte alrededor de cada foto</label>
+   <label class="cf-check"><input id="cfAxes" type="checkbox" checked> Ejes centrales horizontal y vertical</label>
+   <label class="cf-check"><input id="cfSym" type="checkbox" checked> Líneas de simetría y márgenes</label>
+   <p id="cfSymStatus" class="cf-status">Distribución simétrica 2 × 2.</p>
+   <h3>Exportación</h3>
+   <label>Resolución <select id="cfDpi"><option>300</option><option>240</option><option>150</option></select> DPI</label>
+   <label class="cf-check"><input id="cfGuidesExport" type="checkbox" checked> Incluir guías en JPG / PNG</label>
+  </aside>
+  <div class="cf-preview-panel">
+   <div class="cf-preview-title"><b>VISTA PREVIA DE LA HOJA</b><span>Las líneas rojas indican corte; las azules, ejes; las verdes, simetría.</span></div>
+   <div class="cf-paper-holder"><canvas id="cfCanvas"></canvas></div>
+   <p class="cf-footnote">Las cuatro fotografías se distribuyen en una cuadrícula equilibrada. Los espacios mantienen proporción 10 × 15 cm; el tamaño físico se ajusta al papel y a los márgenes.</p>
+  </div>
+  <aside class="cf-tools cf-output-panel">
+   <h3>Exportar</h3>
+   <label>Formato de descarga</label><select id="cfFormatRight"><option value="image/jpeg">JPG</option><option value="image/png">PNG · sin pérdida</option><option value="image/webp">WebP · optimizado</option></select>
+   <label>Calidad JPEG / WebP</label><input id="cfQualityRight" type="range" min="1" max="100" value="96">
+   <button id="cfDownloadRight" class="primary" style="width:100%;margin-top:12px">Descargar imagen</button>
+   <button id="cfShareRight" style="width:100%;margin-top:7px">Compartir archivo</button>
+   <button id="cfPrintRight" style="width:100%;margin-top:7px">Imprimir / PDF</button>
+  </aside>
+ </div>
+</section>
+
+<script id="cf-collage-script">
+(()=>{
+ const $=id=>document.getElementById(id),images=[null,null,null,null],view=images.map(()=>({x:50,y:50,z:1}));
+ const canvas=$('cfCanvas'),ctx=canvas.getContext('2d');
+ $('cfPhotoInputs').innerHTML=images.map((_,i)=>`<div class="cf-photo"><b>Fotografía ${i+1}</b><input type="file" accept="image/*" id="cfFile${i}"><label>Horizontal<input type="range" min="0" max="100" value="50" id="cfX${i}"></label><label>Vertical<input type="range" min="0" max="100" value="50" id="cfY${i}"></label><label>Zoom<input type="range" min="1" max="2.5" step=".01" value="1" id="cfZ${i}"></label></div>`).join('');
+ function layout(){
+  const preset=$('cfPaper').value;const ig={ig34:[1080,1440],ig45:[1080,1350],ig191:[1080,566],ig11:[1080,1080]};
+  let [w,h]=ig[preset]|| (preset==='letter'?[215.9,279.4]:[215.9,355.6]);
+  const isIG=!!ig[preset];if(!isIG && $('cfOrientation').value==='landscape')[w,h]=[h,w];const dpi=isIG?96:+$('cfDpi').value,k=isIG?1:dpi/25.4;
+  const W=Math.round(w*k),H=Math.round(h*k),m=Math.max(0,Math.min(isIG?180:25,+$('cfMargin').value||0))*(isIG?1:k),g=Math.max(0,Math.min(isIG?100:20,+$('cfGap').value||0))*(isIG?1:k);
+  const boxW=(W-2*m-g)/2,boxH=(H-2*m-g)/2,ratio=2/3;
+  const photoW=Math.min(boxW,boxH*ratio),photoH=photoW/ratio,dx=(boxW-photoW)/2,dy=(boxH-photoH)/2;
+  const cells=[];
+  for(let row=0;row<2;row++)for(let col=0;col<2;col++){
+   const bx=m+col*(boxW+g),by=m+row*(boxH+g);
+   cells.push({x:bx+dx,y:by+dy,w:photoW,h:photoH,bx,by,bw:boxW,bh:boxH});
+  }
+  return {W,H,dpi,m,g,cells,boxW,boxH};
+ }
+ function draw(target,guides){
+  guides=guides && document.getElementById('cfShowGuides').checked;
+  const L=layout();target.fillStyle='#fff';target.fillRect(0,0,L.W,L.H);
+  L.cells.forEach((b,i)=>{
+   target.save();target.beginPath();target.rect(b.x,b.y,b.w,b.h);target.clip();
+   if(images[i]){
+    const im=images[i],sc=Math.max(b.w/im.width,b.h/im.height)*view[i].z,dw=im.width*sc,dh=im.height*sc;
+    target.drawImage(im,b.x-(dw-b.w)*view[i].x/100,b.y-(dh-b.h)*view[i].y/100,dw,dh);
+   }else{
+    target.fillStyle='#f0f2f4';target.fillRect(b.x,b.y,b.w,b.h);
+    target.fillStyle='#667085';target.textAlign='center';target.textBaseline='middle';target.font=`bold ${L.dpi/22}px Arial`;
+    target.fillText('FOTOGRAFÍA '+(i+1),b.x+b.w/2,b.y+b.h/2);
+   }
+   target.restore();
+  });
+  if(guides){
+   target.save();target.lineWidth=Math.max(2,L.dpi/180);
+   if($('cfCut').checked){
+    target.strokeStyle='#e53935';target.setLineDash([L.dpi/24,L.dpi/45]);
+    L.cells.forEach(b=>{target.strokeRect(b.x,b.y,b.w,b.h);});
+    target.setLineDash([]);
+    // Crop ticks at every corner make the cut boundary unmistakable.
+    target.strokeStyle='#b42318';target.lineWidth=Math.max(2,L.dpi/150);
+    const tick=L.dpi/8;
+    L.cells.forEach(b=>{
+     [[b.x,b.y,1,1],[b.x+b.w,b.y,-1,1],[b.x,b.y+b.h,1,-1],[b.x+b.w,b.y+b.h,-1,-1]].forEach(([x,y,sx,sy])=>{
+      target.beginPath();target.moveTo(x+sx*3,y);target.lineTo(x+sx*tick,y);target.moveTo(x,y+sy*3);target.lineTo(x,y+sy*tick);target.stroke();
+     });
+    });
+   }
+   if($('cfAxes').checked){
+    target.strokeStyle='#1677c8';target.lineWidth=Math.max(2,L.dpi/180);target.setLineDash([L.dpi/18,L.dpi/35]);
+    target.beginPath();target.moveTo(L.W/2,0);target.lineTo(L.W/2,L.H);target.moveTo(0,L.H/2);target.lineTo(L.W,L.H/2);target.stroke();target.setLineDash([]);
+   }
+   if($('cfSym').checked){
+    target.strokeStyle='#15945b';target.lineWidth=Math.max(2,L.dpi/180);target.setLineDash([L.dpi/30,L.dpi/50]);
+    target.strokeRect(L.m,L.m,L.W-2*L.m,L.H-2*L.m);target.setLineDash([]);
+   }
+   target.restore();
+  }
+ }
+ function preview(){
+  const L=layout(),width=1100,height=Math.round(width*L.H/L.W);canvas.width=width;canvas.height=height;
+  ctx.save();ctx.scale(width/L.W,height/L.H);draw(ctx,$('cfShowGuides').checked);ctx.restore();
+  $('cfSymStatus').textContent='Simetría geométrica detectada: cuatro espacios iguales, alineados en dos columnas y dos filas.';
+  $('cfFitNotice').textContent=$('cfPaper').value==='letter'
+   ?'Carta: las cuatro fotos mantienen proporción 10 × 15, pero se reducen para caber. Con estos márgenes quedan aproximadamente 9,3 × 13,9 cm cada una.'
+   :'Oficio: la hoja permite mayor altura y espacios fotográficos más cercanos a 10 × 15 cm.';
+ }
+ function exportCanvas(){
+  const L=layout(),c=document.createElement('canvas');c.width=L.W;c.height=L.H;
+  draw(c.getContext('2d'),$('cfGuidesExport').checked && $('cfShowGuides').checked);return c;
+ }
+ function save(type){
+  const c=exportCanvas();c.toBlob(blob=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='camera-frame-collage.'+(type==='image/png'?'png':'jpg');a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},type,.96);
+ }
+ for(let i=0;i<4;i++){
+  $('cfFile'+i).addEventListener('change',e=>{
+   const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+   im.onload=()=>{images[i]=im;preview();URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);alert('No se pudo abrir la fotografía.')};im.src=u;
+  });
+  [['X','x'],['Y','y'],['Z','z']].forEach(([id,key])=>$('cf'+id+i).addEventListener('input',e=>{view[i][key]=+e.target.value;preview()}));
+ }
+ ['cfPaper','cfOrientation','cfMargin','cfGap','cfDpi','cfCut','cfAxes','cfSym','cfGuidesExport','cfShowGuides'].forEach(id=>$(id).addEventListener('input',preview));
+ $('cfMarginEnable').addEventListener('change',()=>{$('cfMarginAdjust').hidden=!$('cfMarginEnable').checked;});
+ $('cfMarginRange').addEventListener('input',e=>{$('cfMargin').value=(+$('cfMarginRange').value/10).toFixed(1);preview()});
+ $('cfJpg').textContent='Descargar imagen';$('cfPng').hidden=true;$('cfFormatRight').value=$('cfFormat').value;$('cfQualityRight').value=$('cfQuality').value;
+ $('cfJpg').onclick=()=>{const type=$('cfFormat').value;const L=layout(),c=document.createElement('canvas');c.width=L.W;c.height=L.H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';draw(x,$('cfGuidesExport').checked && $('cfShowGuides').checked);const ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';c.toBlob(blob=>{if(!blob){alert('No se pudo exportar en ese formato.');return;}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='camera-frame-collage.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},type,type==='image/png'?undefined:+$('cfQuality').value/100)};
+ $('cfPrint').onclick=()=>{document.body.classList.add('cf-print');window.print();setTimeout(()=>document.body.classList.remove('cf-print'),1200)};
+ $('cfSingle').onclick=()=>{$('cfSingle').classList.add('on');$('cfCollage').classList.remove('on');$('cfCollage8').classList.remove('on');$('cfSingleView').hidden=false;$('cfCollageView').hidden=true;$('cfCollage8View').hidden=true;document.body.classList.remove('cf-print','cf-print8')};
+ $('cfCollage').onclick=()=>{$('cfCollage').classList.add('on');$('cfSingle').classList.remove('on');$('cfCollage8').classList.remove('on');$('cfSingleView').hidden=true;$('cfCollageView').hidden=false;$('cfCollage8View').hidden=true;document.body.classList.remove('cf-print8');preview()};
+ $('cfCollage8').onclick=()=>{$('cfCollage8').classList.add('on');$('cfSingle').classList.remove('on');$('cfCollage').classList.remove('on');$('cfSingleView').hidden=true;$('cfCollageView').hidden=true;$('cfCollage8View').hidden=false;document.body.classList.remove('cf-print');window.cf8Preview&&window.cf8Preview()};
+ window.cfClearCollageTemplate=()=>{
+  images.fill(null);view.forEach(v=>{v.x=50;v.y=50;v.z=1});
+  for(let i=0;i<4;i++){ $('cfFile'+i).value='';$('cfX'+i).value=50;$('cfY'+i).value=50;$('cfZ'+i).value=1; }
+  $('cfPaper').value='ig45';$('cfOrientation').value='portrait';$('cfMarginEnable').checked=false;$('cfMarginAdjust').hidden=true;
+  $('cfMargin').value=5;$('cfMarginRange').value=24;$('cfGap').value=2;$('cfDpi').value='300';
+  $('cfCut').checked=true;$('cfAxes').checked=true;$('cfSym').checked=true;$('cfShowGuides').checked=true;$('cfGuidesExport').checked=true;
+  preview();
+ };
+ $('cfClearTemplate').onclick=window.cfClearCollageTemplate;
+ $('cfFormatRight').onchange=()=>{$('cfFormat').value=$('cfFormatRight').value};
+ $('cfQualityRight').oninput=()=>{$('cfQuality').value=$('cfQualityRight').value};
+ $('cfDownloadRight').onclick=()=>{$('cfFormat').value=$('cfFormatRight').value;$('cfQuality').value=$('cfQualityRight').value;$('cfJpg').click()};
+ $('cfPrintRight').onclick=()=>$('cfPrint').click();
+ $('cfShareRight').onclick=async()=>{
+  const c=exportCanvas();c.toBlob(async blob=>{
+   const file=new File([blob],'camera-frame-collage.png',{type:'image/png'});
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Collage de 4 fotografías'})}catch(e){}}
+   else $('cfDownloadRight').click();
+  },'image/png');
+ };
+ window.cfCollagePreview=preview;
+ preview();
+})();
+</script>
+
+<section id="cfCollage8View" hidden>
+ <div class="cf-head">
+  <div><div class="cf-kicker">CAMERA FRAME / IMPRESIÓN MÚLTIPLE</div><h1>Collage de 8 fotografías</h1>
+  <p>Ocho espacios en dos columnas por cuatro filas, con separación configurable entre columnas y filas. Puedes cambiar la orientación de la hoja.</p></div>
+  <div class="cf-actions cf-zoom-controls"><button type="button" id="collage8ZoomOut">−</button><button type="button" id="collage8ZoomIn">+</button><button type="button" id="collage8ZoomReset">Ajustar</button></div>
+ </div>
+ <div class="cf-layout">
+  <aside class="cf-tools">
+   <button type="button" id="cf8ClearTemplate" class="clear-template">Limpiar plantilla</button>
+   <div class="cf-export-settings" id="cf8ExportSettings" hidden><label>Formato de salida <select id="cf8Format"><option value="image/png">PNG · sin pérdida</option><option value="image/jpeg" selected>JPEG · fotografía</option><option value="image/webp">WebP · optimizado</option></select></label><label>Calidad JPEG <input id="cf8Quality" type="range" min="1" max="100" value="96"></label><div class="small">PNG conserva los datos sin compresión con pérdida; la calidad ajustable se aplica a JPEG y WebP.</div></div><h3>Formato de hoja</h3>
+   <div class="cf-two"><label>Papel <select id="cf8Paper"><option value="ig34">Instagram vertical 3:4 · 1080 × 1440</option><option value="ig45">Instagram vertical 4:5 · 1080 × 1350</option><option value="ig191">Instagram horizontal 1,91:1 · 1080 × 566</option><option value="ig11">Instagram cuadrado 1:1 · 1080 × 1080</option><option value="letter">Carta · 21,59 × 27,94 cm</option><option value="legal">Oficio · 21,59 × 35,56 cm</option></select></label><label>Orientación <select id="cf8Orientation"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label></div>
+   <label class="cf-check"><input id="cf8MarginEnable" type="checkbox"> Ajustar márgenes del collage</label><div id="cf8MarginAdjust" hidden><label>Ampliar / reducir márgenes<input id="cf8MarginRange" type="range" min="0" max="160" value="24"></label></div><div class="cf-two"><label>Margen exterior (mm)<input id="cf8Margin" type="number" min="0" max="25" value="5" step=".5"></label><label>Separación entre filas (mm)<input id="cf8Gap" type="number" min="0" max="15" value="2" step=".5"></label></div><label>Separación entre columnas (mm)<input id="cf8ColGap" type="number" min="0" max="20" value="2" step=".5"></label>
+   <div class="cf-explain">Puedes definir una separación entre columnas y entre filas. La línea azul central marca el eje de referencia para separar ambas columnas.</div>
+   <h3>Fotografías y encuadre</h3><div id="cf8PhotoInputs" class="cf-photo-grid"></div>
+   <h3>Guías de composición</h3>
+   <label class="cf-check cf-master-guides"><input id="cf8ShowGuides" type="checkbox" checked> Mostrar / ocultar todas las líneas</label>
+   <label class="cf-check"><input id="cf8Cut" type="checkbox" checked> Guías de corte por fila</label>
+   <label class="cf-check"><input id="cf8Axes" type="checkbox" checked> Línea central de guillotina</label>
+   <label class="cf-check"><input id="cf8Sym" type="checkbox" checked> Márgenes y simetría</label>
+   <p id="cf8Status" class="cf-status">Distribución simétrica 2 × 4; columnas unidas en el centro.</p>
+   <h3>Exportación</h3>
+   <label>Resolución <select id="cf8Dpi"><option>300</option><option>240</option><option>150</option></select> DPI</label>
+   <label class="cf-check"><input id="cf8GuidesExport" type="checkbox" checked> Incluir guías en JPG / PNG</label>
+  </aside>
+  <div class="cf-preview-panel">
+   <div class="cf-preview-title"><b>VISTA PREVIA DE LA HOJA</b><span>Rojo: cortes horizontales · Azul: corte central · Verde: márgenes.</span></div>
+   <div class="cf-paper-holder"><canvas id="cf8Canvas"></canvas></div>
+   <p class="cf-footnote">La línea azul central marca el eje de referencia entre las columnas; puedes ajustar el espacio blanco que las separa. Las fotografías se ajustan proporcionalmente al área útil de la hoja.</p>
+  </div>
+  <aside class="cf-tools cf-output-panel">
+   <h3>Exportar</h3>
+   <label>Formato de descarga</label><select id="cf8FormatRight"><option value="image/jpeg">JPG</option><option value="image/png">PNG · sin pérdida</option><option value="image/webp">WebP · optimizado</option></select>
+   <label>Calidad JPEG / WebP</label><input id="cf8QualityRight" type="range" min="1" max="100" value="96">
+   <button id="cf8DownloadRight" class="primary" style="width:100%;margin-top:12px">Descargar imagen</button>
+   <button id="cf8ShareRight" style="width:100%;margin-top:7px">Compartir archivo</button>
+   <button id="cf8PrintRight" style="width:100%;margin-top:7px">Imprimir / PDF</button>
+  </aside>
+ </div>
+</section>
+
+
+<script id="cf-collage8-script">
+(()=>{
+ const $=id=>document.getElementById(id),imgs=Array(8).fill(null),pos=Array.from({length:8},()=>({x:50,y:50,z:1}));
+ const canvas=$('cf8Canvas'),ctx=canvas.getContext('2d');
+ $('cf8PhotoInputs').innerHTML=imgs.map((_,i)=>`<div class="cf-photo"><b>Fotografía ${i+1}</b><input type="file" accept="image/*" id="cf8File${i}"><label>Horizontal<input type="range" min="0" max="100" value="50" id="cf8X${i}"></label><label>Vertical<input type="range" min="0" max="100" value="50" id="cf8Y${i}"></label><label>Zoom<input type="range" min="1" max="2.5" step=".01" value="1" id="cf8Z${i}"></label></div>`).join('');
+ function layout(){
+  const preset=$('cf8Paper').value;const ig={ig34:[1080,1440],ig45:[1080,1350],ig191:[1080,566],ig11:[1080,1080]};
+  let [w,h]=ig[preset]|| (preset==='letter'?[215.9,279.4]:[215.9,355.6]);const isIG=!!ig[preset];if(!isIG && $('cf8Orientation').value==='landscape')[w,h]=[h,w];const dpi=isIG?96:+$('cf8Dpi').value,k=isIG?1:dpi/25.4;
+  const W=Math.round(w*k),H=Math.round(h*k),m=Math.max(0,Math.min(isIG?180:25,+$('cf8Margin').value||0))*(isIG?1:k),g=Math.max(0,Math.min(isIG?80:15,+$('cf8Gap').value||0))*(isIG?1:k);
+  const cg=Math.max(0,Math.min(isIG?100:20,+$('cf8ColGap').value||0))*(isIG?1:k);const colW=(W-2*m-cg)/2,rowH=(H-2*m-3*g)/4,cells=[];
+  // Each photo fills its entire half-row cell: the two columns meet exactly at W/2.
+  for(let r=0;r<4;r++)for(let c=0;c<2;c++){
+   const x=m+c*(colW+cg),y=m+r*(rowH+g);
+   cells.push({x,y,w:colW,h:rowH,row:r,col:c});
+  }
+  return {W,H,dpi,m,g,cg,colW,rowH,cells};
+ }
+ function draw(target,withGuides){
+  const L=layout();target.fillStyle='#fff';target.fillRect(0,0,L.W,L.H);
+  L.cells.forEach((b,i)=>{
+   target.save();target.beginPath();target.rect(b.x,b.y,b.w,b.h);target.clip();
+   if(imgs[i]){
+    const im=imgs[i],sc=Math.max(b.w/im.width,b.h/im.height)*pos[i].z,dw=im.width*sc,dh=im.height*sc;
+    target.drawImage(im,b.x-(dw-b.w)*pos[i].x/100,b.y-(dh-b.h)*pos[i].y/100,dw,dh);
+   }else{
+    target.fillStyle='#f0f2f4';target.fillRect(b.x,b.y,b.w,b.h);target.fillStyle='#667085';
+    target.textAlign='center';target.textBaseline='middle';target.font=`bold ${L.dpi/22}px Arial`;
+    target.fillText('FOTO '+(i+1),b.x+b.w/2,b.y+b.h/2);
+   }
+   target.restore();
+  });
+  if(withGuides && $('cf8ShowGuides').checked){
+   target.save();target.lineWidth=Math.max(2,L.dpi/180);
+   if($('cf8Cut').checked){
+    target.strokeStyle='#e53935';target.setLineDash([L.dpi/24,L.dpi/45]);
+    for(let r=1;r<4;r++){const y=L.m+r*L.rowH+(r-.5)*L.g;target.beginPath();target.moveTo(L.m,y);target.lineTo(L.W-L.m,y);target.stroke();}
+    target.setLineDash([]);
+    target.strokeStyle='#b42318';target.lineWidth=Math.max(2,L.dpi/150);const tick=L.dpi/8;
+    L.cells.forEach(b=>[[b.x,b.y,1,1],[b.x+b.w,b.y,-1,1],[b.x,b.y+b.h,1,-1],[b.x+b.w,b.y+b.h,-1,-1]].forEach(([x,y,sx,sy])=>{
+     target.beginPath();target.moveTo(x+sx*2,y);target.lineTo(x+sx*tick,y);target.moveTo(x,y+sy*2);target.lineTo(x,y+sy*tick);target.stroke();
+    }));
+   }
+   if($('cf8Axes').checked){
+    target.strokeStyle='#1677c8';target.lineWidth=Math.max(2,L.dpi/180);target.setLineDash([L.dpi/18,L.dpi/35]);
+    target.beginPath();target.moveTo(L.W/2,0);target.lineTo(L.W/2,L.H);target.stroke();target.setLineDash([]);
+   }
+   if($('cf8Sym').checked){
+    target.strokeStyle='#15945b';target.lineWidth=Math.max(2,L.dpi/180);target.setLineDash([L.dpi/30,L.dpi/50]);
+    target.strokeRect(L.m,L.m,L.W-2*L.m,L.H-2*L.m);target.setLineDash([]);
+   }
+   target.restore();
+  }
+ }
+ function preview(){
+  const L=layout(),width=1100,height=Math.round(width*L.H/L.W);canvas.width=width;canvas.height=height;
+  ctx.save();ctx.scale(width/L.W,height/L.H);draw(ctx,true);ctx.restore();
+  $('cf8Status').textContent='Simetría 2 × 4. Las columnas mantienen una separación configurable y el eje azul marca el centro de la hoja.';
+ }
+ window.cf8Preview=preview;
+ function save(type){
+  const L=layout(),c=document.createElement('canvas');c.width=L.W;c.height=L.H;
+  draw(c.getContext('2d'),$('cf8GuidesExport').checked);
+  c.toBlob(blob=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='camera-frame-collage-8.'+(type==='image/png'?'png':'jpg');a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},type,.96);
+ }
+ for(let i=0;i<8;i++){
+  $('cf8File'+i).addEventListener('change',e=>{
+   const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+   im.onload=()=>{imgs[i]=im;preview();URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);alert('No se pudo abrir la fotografía.')};im.src=u;
+  });
+  [['X','x'],['Y','y'],['Z','z']].forEach(([id,key])=>$('cf8'+id+i).addEventListener('input',e=>{pos[i][key]=+e.target.value;preview()}));
+ }
+ ['cf8Paper','cf8Orientation','cf8Margin','cf8Gap','cf8ColGap','cf8Dpi','cf8Cut','cf8Axes','cf8Sym','cf8GuidesExport','cf8ShowGuides'].forEach(id=>$(id).addEventListener('input',preview));
+ $('cf8MarginEnable').addEventListener('change',()=>{$('cf8MarginAdjust').hidden=!$('cf8MarginEnable').checked;});
+ $('cf8MarginRange').addEventListener('input',e=>{$('cf8Margin').value=(+$('cf8MarginRange').value/10).toFixed(1);preview()});
+ $('cf8Jpg').textContent='Descargar imagen';$('cf8Png').hidden=true;$('cf8FormatRight').value=$('cf8Format').value;$('cf8QualityRight').value=$('cf8Quality').value;
+ $('cf8Jpg').onclick=()=>{const type=$('cf8Format').value;const L=layout(),c=document.createElement('canvas');c.width=L.W;c.height=L.H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';draw(x,$('cf8GuidesExport').checked);const ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';c.toBlob(blob=>{if(!blob){alert('No se pudo exportar en ese formato.');return;}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='camera-frame-collage-8.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},type,type==='image/png'?undefined:+$('cf8Quality').value/100)};
+ $('cf8Print').onclick=()=>{document.body.classList.remove('cf-print');document.body.classList.add('cf-print8');window.print();setTimeout(()=>document.body.classList.remove('cf-print8'),1200)};
+ window.cfClearCollage8Template=()=>{
+  imgs.fill(null);pos.forEach(v=>{v.x=50;v.y=50;v.z=1});
+  for(let i=0;i<8;i++){ $('cf8File'+i).value='';$('cf8X'+i).value=50;$('cf8Y'+i).value=50;$('cf8Z'+i).value=1; }
+  $('cf8Paper').value='ig45';$('cf8Orientation').value='portrait';$('cf8MarginEnable').checked=false;$('cf8MarginAdjust').hidden=true;
+  $('cf8Margin').value=5;$('cf8MarginRange').value=24;$('cf8Gap').value=2;$('cf8ColGap').value=2;$('cf8Dpi').value='300';
+  $('cf8Cut').checked=true;$('cf8Axes').checked=true;$('cf8Sym').checked=true;$('cf8ShowGuides').checked=true;$('cf8GuidesExport').checked=true;
+  preview();
+ };
+ window.cf8Preview=preview;
+ $('cf8ClearTemplate').onclick=window.cfClearCollage8Template;
+ $('cf8FormatRight').onchange=()=>{$('cf8Format').value=$('cf8FormatRight').value};
+ $('cf8QualityRight').oninput=()=>{$('cf8Quality').value=$('cf8QualityRight').value};
+ $('cf8DownloadRight').onclick=()=>{$('cf8Format').value=$('cf8FormatRight').value;$('cf8Quality').value=$('cf8QualityRight').value;$('cf8Jpg').click()};
+ $('cf8PrintRight').onclick=()=>$('cf8Print').click();
+ $('cf8ShareRight').onclick=async()=>{
+  const L=layout(),c=document.createElement('canvas');c.width=L.W;c.height=L.H;
+  const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';draw(x,$('cf8GuidesExport').checked && $('cf8ShowGuides').checked);
+  c.toBlob(async blob=>{
+   const file=new File([blob],'camera-frame-collage-8.png',{type:'image/png'});
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Collage de 8 fotografías'})}catch(e){}}
+   else $('cf8DownloadRight').click();
+  },'image/png');
+ };
+ preview();
+})();
+</script>
+
+
+<section id="cfSimpleView" hidden>
+ <div class="cf-head cf-simple-heading">
+  <div><div class="cf-kicker">CAMERA FRAME / FORMATO PARA INSTAGRAM</div><h1>Marco Instagram</h1>
+  <p>Marco blanco para Instagram. Elige entre los formatos Instagram 3:4, 4:5, 1,91:1 y 1:1.</p></div>
+  <div class="cf-simple-actions"><button id="cfSimpleZoomOut" type="button">−</button><button id="cfSimpleZoomIn" type="button">+</button><button id="cfSimpleZoomReset" type="button">Ajustar</button></div>
+ </div>
+ <div class="cf-simple-layout">
+  <aside class="cf-simple-controls cf-simple-left" id="cfSimpleControls">
+   <button type="button" id="cfSimpleClearTemplate" class="clear-template">Limpiar plantilla</button>
+   <h3>Formato del lienzo</h3>
+   <label>Orientación<select id="cfSimpleOrientation"><option value="ig34">Vertical 3:4 · 1080 × 1440</option><option value="ig45" selected>Vertical 4:5 · 1080 × 1350</option><option value="ig191">Horizontal 1,91:1 · 1080 × 566</option><option value="ig11">Cuadrado 1:1 · 1080 × 1080</option></select></label>
+   <label><input id="cfSimpleMarginEnable" type="checkbox"> Ajustar márgenes</label>
+   <div id="cfSimpleMarginBox" hidden><label>Ampliar / reducir márgenes<input id="cfSimpleMargin" type="range" min="0" max="180" value="58"></label></div>
+   <h3>Fotografía</h3>
+   <label>Cargar fotografía<input id="cfSimpleFile" type="file" accept="image/*"></label>
+   <label>Encuadre horizontal<input id="cfSimpleX" type="range" min="0" max="100" value="50"></label>
+   <label>Encuadre vertical<input id="cfSimpleY" type="range" min="0" max="100" value="50"></label>
+   <label>Zoom<input id="cfSimpleZoom" type="range" min="1" max="2.5" step=".01" value="1"></label>
+   <p class="small">El zoom +/− de la parte superior amplía únicamente la visualización del lienzo. No modifica la imagen exportada.</p>
+  </aside>
+  <div class="cf-simple-preview">
+   <div class="cf-preview-title"><b>VISTA PREVIA · INSTAGRAM 4:5</b></div>
+   <div class="cf-simple-canvas-holder"><canvas id="cfSimpleCanvas" width="1080" height="1350" tabindex="0" aria-label="Lienzo del marco simple. Usa las flechas del teclado para mover el elemento seleccionado."></canvas></div>
+  </div>
+  <aside class="cf-simple-controls cf-simple-right" id="cfSimpleDesignControls">
+   <h3>Elementos gráficos</h3>
+   <label><input id="cfSimpleOptional" type="checkbox"> Incorporar logo o texto breve</label>
+   <label>Logo (opcional)<input id="cfSimpleLogo" type="file" accept="image/*"></label>
+   <label>Texto breve<input id="cfSimpleText" type="text" placeholder="Escribe un texto breve"></label>
+   <label>Elemento que moverás
+    <select id="cfSimpleMoveTarget"><option value="text">Texto</option><option value="logo">Logo</option></select>
+   </label>
+   <div class="cf-two">
+    <label>Tipo de letra<select id="cfSimpleFont">
+     <option>MiSans</option><option>Inter</option><option>DM Sans</option><option>Manrope</option><option>Plus Jakarta Sans</option><option>Figtree</option><option>Outfit</option><option>Poppins</option><option>Montserrat</option><option>Sora</option><option>Urbanist</option><option>Space Grotesk</option><option>Bricolage Grotesque</option><option>Syne</option><option>Archivo</option><option>Oswald</option><option>Bebas Neue</option><option>Anton</option><option>IBM Plex Sans</option><option>Work Sans</option><option>Rubik</option>
+    </select></label>
+    <label>Grosor<select id="cfSimpleWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option></select></label>
+   </div>
+   <div class="cf-two">
+    <label>Color del texto<input id="cfSimpleColor" type="color" value="#222222"></label>
+    <label>Tamaño del texto<input id="cfSimpleSize" type="number" min="10" max="100" value="27"></label>
+   </div>
+   <label>Tamaño del logo<input id="cfSimpleLogoSize" type="range" min="30" max="240" value="150"></label>
+   <h3>Filtros fotográficos</h3>
+   <div class="filter-grid cf-simple-filter-grid" id="cfSimpleFilters">
+    <button type="button" class="filter active" data-simple-filter="none">Original</button>
+    <button type="button" class="filter" data-simple-filter="clarendon">Clarendon</button>
+    <button type="button" class="filter" data-simple-filter="vivid">Vivid</button>
+    <button type="button" class="filter" data-simple-filter="portrait">Retrato</button>
+    <button type="button" class="filter" data-simple-filter="warm">Cálido</button>
+    <button type="button" class="filter" data-simple-filter="cool">Frío</button>
+    <button type="button" class="filter" data-simple-filter="film">Film</button>
+    <button type="button" class="filter" data-simple-filter="mono">B&amp;N</button>
+    <button type="button" class="filter" data-simple-filter="fade">Fade</button>
+    <button type="button" class="filter" data-simple-filter="drama">Drama</button>
+   </div>
+   <h3>Calidad y exportación</h3>
+   <div class="cf-export-settings" id="cfSimpleExportSettings">
+    <label>Formato de salida <select id="cfSimpleFormat"><option value="image/png">PNG · sin pérdida</option><option value="image/jpeg" selected>JPEG · fotografía</option><option value="image/webp">WebP · optimizado</option></select></label>
+    <label>Calidad JPEG / WebP <input id="cfSimpleQuality" type="range" min="1" max="100" value="96"></label>
+    <div class="small">PNG conserva los datos sin compresión con pérdida; la calidad ajustable se aplica a JPEG y WebP.</div>
+   </div>
+   <button id="cfSimpleDownloadRight" class="primary" style="width:100%;margin-top:12px">Descargar imagen</button>
+   <button id="cfSimpleShareRight" style="width:100%;margin-top:7px">Compartir archivo</button>
+   <button id="cfSimplePrintRight" style="width:100%;margin-top:7px">Imprimir / PDF</button>
+   <p class="small">Selecciona Texto o Logo, haz clic en el lienzo y muévelo con las flechas del teclado. Mantén Shift para movimientos más amplios.</p>
+  </aside>
+ </div>
+</section>
+
+<script id="cf-simple-frame-script">
+(()=>{
+ const $=id=>document.getElementById(id),canvas=$('cfSimpleCanvas'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ let simpleFilter='none';
+ // Los filtros del editor principal viven en otro ámbito; se declaran aquí
+ // para que MARCO INSTAGRAM pueda renderizarlos sin ReferenceError.
+ const simpleFilters={
+  none:'none',
+  clarendon:'contrast(1.18) saturate(1.28) brightness(1.04)',
+  vivid:'saturate(1.55) contrast(1.12)',
+  portrait:'brightness(1.06) saturate(.88) contrast(.96)',
+  warm:'sepia(.18) saturate(1.22) hue-rotate(-8deg) contrast(1.04)',
+  cool:'saturate(.92) hue-rotate(9deg) contrast(1.08)',
+  film:'contrast(1.08) saturate(.78) sepia(.12)',
+  mono:'grayscale(1) contrast(1.12)',
+  fade:'contrast(.86) brightness(1.08) saturate(.72)',
+  drama:'contrast(1.35) saturate(1.12) brightness(.96)'
+ };
+ let photo=null,logo=null,previewZoom=1;
+ const pos={text:{x:540,y:1282},logo:{x:930,y:1280}};
+ function fontName(){return $('cfSimpleFont').value==='MiSans'?'Arial':$('cfSimpleFont').value;}
+ function draw(){
+  const W=1080,H=({'ig34':1440,'ig45':1350,'ig191':566,'ig11':1080}[$('cfSimpleOrientation').value]||1350);canvas.width=W;canvas.height=H;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const margin=$('cfSimpleMarginEnable').checked?(+$('cfSimpleMargin').value||0):58;const padX=margin,padTop=margin,padBottom=$('cfSimpleOptional').checked?margin+64:margin;
+  const x=padX,y=padTop,w=W-padX*2,h=H-padTop-padBottom;
+  if(photo){
+   const z=+$('cfSimpleZoom').value,scale=Math.max(w/photo.width,h/photo.height)*z,dw=photo.width*scale,dh=photo.height*scale;
+   const dx=x-(dw-w)*$('cfSimpleX').value/100,dy=y-(dh-h)*$('cfSimpleY').value/100;
+   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.filter=simpleFilters[simpleFilter]||'none';ctx.drawImage(photo,dx,dy,dw,dh);ctx.filter='none';ctx.restore();
+  }else{
+   ctx.fillStyle='#f0f1f2';ctx.fillRect(x,y,w,h);ctx.fillStyle='#77808c';ctx.font='28px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Carga una fotografía',W/2,H/2);
+  }
+  if($('cfSimpleOptional').checked){
+   if(logo){
+    const maxW=+$('cfSimpleLogoSize').value,maxH=maxW*.58,s=Math.min(maxW/logo.width,maxH/logo.height);
+    const dw=logo.width*s,dh=logo.height*s;
+    ctx.drawImage(logo,Math.max(0,Math.min(W-dw,pos.logo.x-dw/2)),Math.max(0,Math.min(H-dh,pos.logo.y-dh/2)),dw,dh);
+   }
+   const text=$('cfSimpleText').value.trim();
+   if(text){
+    const size=Math.max(10,Math.min(100,+$('cfSimpleSize').value||27));
+    ctx.fillStyle=$('cfSimpleColor').value;ctx.font=`${$('cfSimpleWeight').value} ${size}px "${fontName()}", Arial, sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(text,Math.max(60,Math.min(W-60,pos.text.x)),Math.max(30,Math.min(H-30,pos.text.y)),950);
+   }
+  }
+ }
+ function loadImage(file,cb){
+  if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.decoding='async';
+  im.onload=()=>{cb(im);draw();URL.revokeObjectURL(u)};
+  im.onerror=()=>{URL.revokeObjectURL(u);alert('No se pudo abrir el archivo de imagen.')};im.src=u;
+ }
+ $('cfSimpleFile').addEventListener('change',e=>loadImage(e.target.files?.[0],im=>photo=im));
+ $('cfSimpleLogo').addEventListener('change',e=>loadImage(e.target.files?.[0],im=>logo=im));
+ ['cfSimpleX','cfSimpleY','cfSimpleZoom','cfSimpleOptional','cfSimpleText','cfSimpleFont','cfSimpleWeight','cfSimpleColor','cfSimpleSize','cfSimpleLogoSize','cfSimpleOrientation','cfSimpleMargin'].forEach(id=>$(id).addEventListener('input',draw));
+ $('cfSimpleMarginEnable').addEventListener('change',()=>{$('cfSimpleMarginBox').hidden=!$('cfSimpleMarginEnable').checked;draw()});
+ document.querySelectorAll('[data-simple-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+  simpleFilter=btn.dataset.simpleFilter;
+  document.querySelectorAll('[data-simple-filter]').forEach(b=>b.classList.toggle('active',b===btn));
+  draw();
+ }));
+ $('cfSimpleOrientation').addEventListener('change',()=>{const H=({'ig34':1440,'ig45':1350,'ig191':566,'ig11':1080}[$('cfSimpleOrientation').value]||1350);pos.text.y=H-68;pos.logo.y=H-80;draw()});
+ $('cfSimpleZoomIn').onclick=()=>{previewZoom=Math.min(2.5,previewZoom+.1);canvas.style.transform=`scale(${previewZoom})`};
+ $('cfSimpleZoomOut').onclick=()=>{previewZoom=Math.max(.5,previewZoom-.1);canvas.style.transform=`scale(${previewZoom})`};
+ $('cfSimpleZoomReset').onclick=()=>{previewZoom=1;canvas.style.transform='scale(1)'};
+ canvas.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  const target=$('cfSimpleMoveTarget').value,step=e.shiftKey?20:5;
+  if(e.key==='ArrowLeft')pos[target].x-=step;
+  if(e.key==='ArrowRight')pos[target].x+=step;
+  if(e.key==='ArrowUp')pos[target].y-=step;
+  if(e.key==='ArrowDown')pos[target].y+=step;
+  const H=({'ig34':1440,'ig45':1350,'ig191':566,'ig11':1080}[$('cfSimpleOrientation').value]||1350);
+  pos[target].x=Math.max(40,Math.min(1040,pos[target].x));
+  pos[target].y=Math.max(40,Math.min(H-30,pos[target].y));
+  draw();
+ });
+ window.cfClearSimpleTemplate=()=>{
+  photo=null;logo=null;
+  $('cfSimpleFile').value='';$('cfSimpleLogo').value='';$('cfSimpleText').value='';
+  $('cfSimpleOrientation').value='ig45';$('cfSimpleMarginEnable').checked=false;$('cfSimpleMarginBox').hidden=true;$('cfSimpleMargin').value=58;
+  $('cfSimpleX').value=50;$('cfSimpleY').value=50;$('cfSimpleZoom').value=1;
+  $('cfSimpleOptional').checked=false;$('cfSimpleMoveTarget').value='text';$('cfSimpleFont').value='MiSans';
+  simpleFilter='none';document.querySelectorAll('[data-simple-filter]').forEach(b=>b.classList.toggle('active',b.dataset.simpleFilter==='none'));
+  $('cfSimpleWeight').value='400';$('cfSimpleColor').value='#222222';$('cfSimpleSize').value=27;$('cfSimpleLogoSize').value=150;
+  $('cfSimpleFormat').value='image/jpeg';$('cfSimpleQuality').value=96;
+  pos.text.x=540;pos.text.y=({'ig34':1440,'ig45':1350,'ig191':566,'ig11':1080}[$('cfSimpleOrientation').value]-68);
+  pos.logo.x=540;pos.logo.y=({'ig34':1440,'ig45':1350,'ig191':566,'ig11':1080}[$('cfSimpleOrientation').value]-80);
+  previewZoom=1;canvas.style.transform='scale(1)';draw();
+ };
+ window.cfSimpleRedraw=draw;
+ $('cfSimpleClearTemplate').onclick=window.cfClearSimpleTemplate;
+ $('cfSimpleJpg').textContent='Descargar imagen';
+ function downloadInstagramImage(){
+  try{
+   draw();
+   const type=$('cfSimpleFormat').value;
+   const q=Math.max(.01,Math.min(1,(+$('cfSimpleQuality').value||96)/100));
+   const ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';
+   canvas.toBlob(blob=>{
+    if(!blob){alert('No se pudo generar la imagen. Prueba seleccionando PNG o JPEG.');return;}
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='camera-frame-marco-instagram.'+ext;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+   },type,type==='image/png'?undefined:q);
+  }catch(err){
+   console.error('Error exportando Marco Instagram:',err);
+   alert('No se pudo guardar la imagen. Revisa que la fotografía esté cargada y vuelve a intentarlo.');
+  }
+ }
+ $('cfSimpleJpg').onclick=downloadInstagramImage;
+ $('cfSimplePrint').onclick=()=>{
+  try{draw();document.body.classList.add('cf-print-simple');window.print();setTimeout(()=>document.body.classList.remove('cf-print-simple'),1200)}
+  catch(err){console.error(err);alert('No se pudo preparar la impresión del Marco Instagram.')}
+ };
+ $('cfSimpleDownloadRight').onclick=downloadInstagramImage;
+ $('cfSimplePrintRight').onclick=()=>$('cfSimplePrint').click();
+ $('cfSimpleShareRight').onclick=async()=>{
+  draw();const type=$('cfSimpleFormat').value,q=+$('cfSimpleQuality').value/100;
+  canvas.toBlob(async blob=>{
+   if(!blob){alert('No se pudo preparar el archivo para compartir.');return;}
+   const ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';
+   const file=new File([blob],'camera-frame-marco-instagram.'+ext,{type});
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Marco Instagram'})}catch(e){}}
+   else downloadInstagramImage();
+  },type,type==='image/png'?undefined:q);
+ };
+ $('cfSimpleFrame').onclick=()=>{
+  ['cfSingle','cfCollage','cfCollage8'].forEach(id=>$(id).classList.remove('on'));
+  $('cfSimpleFrame').classList.add('on');$('cfSingle').classList.remove('on');$('cfCollage').classList.remove('on');$('cfCollage8').classList.remove('on');$('cfSingleView').hidden=true;$('cfCollageView').hidden=true;$('cfCollage8View').hidden=true;$('cfSimpleView').hidden=false;
+  document.body.classList.remove('cf-print','cf-print8','cf-print-simple');draw();
+ };
+ ['cfSingle','cfCollage','cfCollage8'].forEach(id=>$(id).addEventListener('click',()=>{$('cfSimpleView').hidden=true;$('cfSimpleFrame').classList.remove('on')}));
+ draw();
+})();
+</script>
+
+<script id="cf-range-readouts">
+(()=> {
+ const update = input => {
+   let out=input.nextElementSibling;
+   if(!out || !out.classList.contains('range-value')){
+     out=document.createElement('output');out.className='range-value';out.setAttribute('aria-live','polite');
+     input.insertAdjacentElement('afterend',out);
+   }
+   const min=Number(input.min||0),max=Number(input.max||100),v=Number(input.value||0);
+   const pct=max===min?0:Math.round((v-min)/(max-min)*100);
+   out.textContent=String(Math.max(0,Math.min(100,pct)));
+   out.title='Posición del control: '+pct+'/100';
+ };
+ document.querySelectorAll('input[type="range"]').forEach(input=>{
+   update(input);input.addEventListener('input',()=>update(input));
+ });
+})();
+</script>
+
+<footer id="cfSoftwareCredit">Software de distribución gratuita elaborado por <strong>@galeriaespejo</strong>.</footer>
+<style>#cfSoftwareCredit{text-align:center;padding:18px 12px 22px;color:#77808c;font-size:11px;border-top:1px solid #e7e9ed;background:#fff}#cfSoftwareCredit strong{color:#303640}</style>
+
+<script id="cf-navigation-fix">
+(function(){
+ const $=id=>document.getElementById(id);
+ const views={cfSingle:'cfSingleView',cfSimpleFrame:'cfSimpleView',cfCollage:'cfCollageView',cfCollage8:'cfCollage8View'};
+ function activate(id){
+  Object.entries(views).forEach(([buttonId,viewId])=>{
+   const button=$(buttonId),view=$(viewId);
+   if(button)button.classList.toggle('on',buttonId===id);
+   if(view)view.hidden=(buttonId!==id);
+  });
+  document.body.classList.remove('cf-print','cf-print8','cf-print-simple');
+  if(id==='cfCollage' && typeof window.cfCollagePreview==='function')window.cfCollagePreview();
+  if(id==='cfCollage8' && typeof window.cf8Preview==='function')window.cf8Preview();
+  if(id==='cfSimpleFrame' && typeof window.cfSimpleRedraw==='function')window.cfSimpleRedraw();
+ }
+ Object.keys(views).forEach(id=>{
+  const button=$(id);
+  if(button)button.onclick=function(ev){
+   ev.preventDefault();
+   activate(id);
+  };
+ });
+ // Expose one predictable entry point for keyboard and programmatic navigation.
+ window.CAMERA_FRAME_showSection=activate;
+})();
+</script>
+
+<script id="cf-zoom-all-sections">
+(function(){
+ const $=id=>document.getElementById(id);
+ function bind(prefix,targetId,initial=1){
+  const target=$(targetId);if(!target)return;
+  let z=initial;
+  const apply=()=>{target.style.transform='scale('+z+')';target.dataset.zoom=String(z)};
+  const set=v=>{z=Math.max(.5,Math.min(2.2,Math.round(v*10)/10));apply()};
+  const out=$(prefix+'ZoomOut'),inc=$(prefix+'ZoomIn'),reset=$(prefix+'ZoomReset');
+  if(out)out.addEventListener('click',()=>set(z-.1));
+  if(inc)inc.addEventListener('click',()=>set(z+.1));
+  if(reset)reset.addEventListener('click',()=>set(1));
+  apply();
+ }
+ bind('print','paper');
+ bind('collage4','cfCanvas');
+ bind('collage8','cf8Canvas');
+})();
+</script>
+</body></html>
